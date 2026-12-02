@@ -1,0 +1,167 @@
+.dashboard {
+  container-type: inline-size;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  color: #13253e;
+  font-variant-numeric: tabular-nums;
+}
+.metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.metric,.panel {
+  min-width:0;
+  border:1px solid #dce3ed;
+  background:#fff;
+  border-radius:13px;
+  box-shadow:0 1px 3px #152b4510;
+}
+.metric {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  padding:18px 20px 17px;
+  gap:5px;
+  overflow:hidden;
+}
+.metric::before {
+  content:'';
+  position:absolute;
+  top:0;
+  left:20px;
+  width:38px;
+  height:3px;
+  border-radius:0 0 6px 6px;
+  background:var(--metric-color);
+}
+.metricLabel {display:flex;align-items:center;gap:9px;font-size:15px;line-height:1.3;font-weight:600}
+.metricIcon {
+  width:33px;height:33px;display:grid;place-items:center;border-radius:10px;flex:none;
+  background:color-mix(in srgb,var(--metric-color) 11%,white);color:var(--metric-color);
+}
+.metricValue {font-size:clamp(24px,2.8cqw,38px);letter-spacing:-.055em;font-weight:700;line-height:1.17;margin-top:5px;overflow-wrap:anywhere}
+.metricValue small {font-weight:500;color:#5e586c;margin-left:5px;font-size:.49em;letter-spacing:0}
+.metricDetail,.chartHead p {color:#526276;font-size:14px;line-height:1.45}
+.charts {display:grid;grid-template-columns:minmax(0,1.85fr) minmax(255px,.95fr);gap:16px}
+.panel {padding:21px 23px;display:flex;flex-direction:column}
+.chartHead {display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.chartHead h2 {font-size:20px;font-weight:650;letter-spacing:-.025em;margin:0;line-height:1.35;color:#13243b}
+.chartHead p {margin:4px 0 0}
+.frequency {padding:3px 10px;border-radius:20px;line-height:1.6;font-size:12px;font-weight:600;color:#594184;background:#f3effb}
+.ringLegend li>span {display:flex;align-items:center;gap:7px}
+.chartGrid {display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:10px;row-gap:8px;padding:4px 6px 2px 1px;margin-top:18px}
+.yAxis {display:flex;flex-direction:column;text-align:right;justify-content:space-between;margin:-7px 0;font-size:12px;line-height:14px;color:#51647b}
+.plot {position:relative;height:clamp(180px,30cqw,335px);min-width:0;touch-action:pan-y;outline-offset:3px}
+.plot:focus-visible {outline:2px solid #7951d4;border-radius:4px}
+.lines {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.xAxis {grid-column:2;position:relative;height:17px;font-size:12px;color:#51647b;white-space:nowrap}
+.xAxis span {position:absolute;transform:translateX(-50%)}
+.xAxis span:first-child {transform:none}
+.xAxis span:last-child {transform:translateX(-100%)}
+.guide {position:absolute;top:0;bottom:0;width:1px;background:#a48cc7;pointer-events:none}
+.marker {position:absolute;width:8px;height:8px;border:2px solid #fff;background:var(--series-color);border-radius:50%;box-shadow:0 0 0 1px var(--series-color);transform:translate(-50%,-50%);pointer-events:none}
+.tip {
+  --tip-width:205px;position:absolute;z-index:1;top:5px;pointer-events:none;width:min(var(--tip-width),100%);padding:8px 10px;border-radius:8px;
+  border:1px solid #ded6eb;background:#fff;box-shadow:0 3px 15px #30204a21;font-size:11px;color:#42394e;
+}
+.tip b {display:block;font-size:12px;color:#282039;margin-bottom:4px}
+.tip > span {display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:baseline;gap:10px;margin-top:3px}
+.tipLabel {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tipLabel i {display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+.breakdown {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:1;padding-top:12px}
+.ring {position:relative;width:clamp(148px,15cqw,200px);aspect-ratio:1;flex:none}
+.ring svg {display:block;width:100%;height:100%}
+.ring div {position:absolute;inset:0;display:grid;align-content:center;justify-items:center;pointer-events:none}
+.ring strong {font-size:clamp(17px,1.55cqw,24px);font-weight:700;letter-spacing:-.045em;line-height:1.25;color:#152a44}
+.ring div span {font-size:13px;color:#51647b;margin-top:3px}
+.ringLegend {list-style:none;width:100%;padding:0;margin:0}
+.ringLegend li {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 6px;border-radius:5px;font-size:14px;line-height:1.4}
+.ringLegend li[data-active=true] {background:#f3f6fa}
+.ringLegend li:focus-visible,.column:focus-visible {outline:2px solid #7154d1;outline-offset:-2px}
+.ringLegend li>span {color:#1d344b}
+.ringLegend li i {width:10px;height:10px;border-radius:50%;flex:none}
+.ringLegend li .legendValue {display:inline;color:#526276;text-align:right}
+.legendValue strong {font-weight:600;color:#24374b}
+.barScroll {min-width:0;overflow-x:auto;scrollbar-width:thin;margin:auto 0;scrollbar-color:#cbd5e1 transparent}
+.barCanvas {display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:clamp(174px,17cqw,238px) auto;gap:10px;min-width:var(--chart-min);padding:30px 2px 6px}
+.barAxis,.gridlines {display:flex;flex-direction:column;justify-content:space-between}
+.barAxis {position:sticky;left:0;z-index:2;background:#fff;color:#52647b;font-size:12px;line-height:14px;text-align:right;margin:-7px 0}
+.barPlot {position:relative;min-width:0}
+.gridlines {position:absolute;inset:0;pointer-events:none}
+.gridlines i {border-top:1px dashed #dce5ef}
+.gridlines i:last-child {border-top-style:solid;border-color:#cad5e2}
+.columns,.categoryLabels {display:grid;grid-template-columns:repeat(var(--categories),minmax(0,1fr));gap:4px}
+.columns {list-style:none;margin:0;padding:0;position:relative;height:100%}
+.column {display:flex;position:relative;align-items:flex-end;justify-content:center;border-radius:5px}
+.barLevel {width:clamp(14px,52%,70px);position:relative}
+.barLevel>strong {position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);color:#17334d;font-size:13px;font-weight:650;line-height:1.2;white-space:nowrap}
+.bar {display:block;width:100%;height:100%;border-radius:5px 5px 0 0;transform-origin:bottom}
+.categoryLabels {grid-column:2;align-items:start}
+.categoryLabels span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-align:center;overflow-wrap:anywhere;color:#33465c;font-size:13px;line-height:1.35;padding-inline:3px}
+.barTip {display:none;position:absolute;top:6px;z-index:1;left:50%;transform:translateX(-50%);width:max-content;max-width:190px;pointer-events:none;background:white;border:1px solid #d6dfeb;border-radius:8px;padding:8px 10px;box-shadow:0 3px 12px #152b451c;color:#24374b;font-size:12px}
+.barTip b {display:block;margin-bottom:4px;overflow-wrap:anywhere}
+.barTip>span {display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.column:first-child .barTip {left:0;transform:none}
+.column:last-child:not(:first-child) .barTip {left:auto;right:0;transform:none}
+.column:focus .barTip {display:block}
+@media (hover:hover){.column:hover .barTip {display:block}}
+.empty {display:grid;justify-items:center;align-content:center;gap:8px;color:#595369;font-size:14px;text-align:center;min-height:136px;flex:1}
+.empty svg {color:#86719b}
+@media (prefers-reduced-motion:no-preference) {
+  .drawLine {animation:lineIn .85s ease-out both paused}
+  .sweep {animation:ringSweep .9s cubic-bezier(.2,.7,.25,1) both paused}
+  .slice {transition:opacity .15s ease}
+  .bar {animation:columnIn .8s cubic-bezier(.2,.7,.25,1) var(--delay,0ms) both paused}
+  .barScroll[data-visible=true] .bar,.ring[data-visible=true] .sweep,.panel[data-visible=true] .drawLine {animation-play-state:running}
+}
+@keyframes lineIn {from{clip-path:inset(-5% 100% -5% -5%)}to{clip-path:inset(-5% -5% -5% -5%)}}
+@keyframes ringSweep {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes columnIn {from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@container (max-width:890px) {
+  .metric,.panel {padding:16px}
+  .metrics {gap:10px}
+  .charts {grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr)}
+}
+@container (max-width:710px) {
+  .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts {grid-template-columns:minmax(0,1fr)}
+  .ring {width:166px}
+  .ringLegend {max-width:420px}
+  .metricValue {font-size:28px}
+}
+@container (max-width:420px) {
+  .metric {padding:13px}
+  .metricLabel {font-size:12px;gap:6px}
+  .metricIcon {width:26px;height:26px;border-radius:7px}
+  .metricIcon svg {width:16px}
+  .metricDetail {font-size:12px}
+  .metricValue {font-size:23px}
+  .tip {--tip-width:155px;font-size:10px;padding:5px 7px}
+}
+
+.xAxis span:only-child {transform:translateX(-50%)}
+.trendDots {position:absolute;inset:0;pointer-events:none}
+.trendDots span {
+ position:absolute;
+ width:7px;
+ height:7px;
+ transform:translate(-50%,-50%);
+ border:2px solid;
+ border-radius:50%;
+ background:#fff;
+}
+.dotLegend {
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:center;
+ gap:7px 18px;
+ margin-top:14px;
+ font-size:14px;
+ color:#37495e;
+}
+.dotLegend span {display:inline-flex;align-items:center;gap:7px}
+.dotLegend i {width:8px;height:8px;border-radius:50%;flex:none}
+@container (max-width:640px) {
+ .xAxis span[data-key-tick="false"] {visibility:hidden}
+ .trendDots span {width:5px;height:5px;border-width:1.5px}
+}

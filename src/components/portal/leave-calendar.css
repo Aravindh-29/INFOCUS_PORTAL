@@ -1,0 +1,17 @@
+.leave-calendar-view{width:100%}
+.leave-calendar-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.leave-calendar-view .td-calendar-day span{max-width:calc(100% - 6px);overflow:hidden;text-overflow:ellipsis}
+.leave-calendar-view .td-calendar-day.holiday{background:#dceafe;border-color:#bbd2f4;color:#204d8a}
+.leave-calendar-view .td-calendar-day.working{background:#f6f5f9;color:#222;border-color:#eeedf3}
+.leave-calendar-view .td-calendar-day.off{background:#eaeaf0;color:#333}
+.leave-calendar-view .leave-holiday-dot{background:#4f80cd}
+.leave-calendar-view .leave-off-dot{background:#9999aa}
+.leave-calendar-view .td-calendar-day:focus-visible{outline:2px solid #8650df;outline-offset:2px}
+.leave-selected-date h4{font-size:15px;line-height:1.5;margin:0 0 9px}
+.leave-selected-date p{font-size:14px;line-height:1.6}
+.leave-calendar-request{display:flex;flex-direction:column;gap:7px;text-align:left;width:100%;font:inherit;background:#fff;color:#111;border:1px solid #e4deef;border-radius:10px;padding:13px;margin-top:10px;cursor:pointer}
+.leave-calendar-request:hover{border-color:#bca0e6;background:#fcfaff}
+.leave-calendar-request strong{font-size:15px}.leave-calendar-request span{font-size:13px}.leave-calendar-request small{font-size:13px;color:#5e2ab9}
+.leave-calendar-overview{display:grid;gap:24px;margin:24px auto 0;max-width:1440px}
+.leave-calendar-overview>.stack{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:24px}
+@media(max-width:800px){.leave-calendar-overview>.stack{grid-template-columns:1fr}.leave-calendar-view .td-month-summary{gap:0}}

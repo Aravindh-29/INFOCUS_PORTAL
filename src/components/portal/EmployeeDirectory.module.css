@@ -1,0 +1,342 @@
+.stats {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+ gap: 16px;
+ margin-bottom: 19px;
+}
+.statContent {
+ --tone: #6537b1;
+ --tint: #f1e8ff;
+ display: flex;
+ align-items: center;
+ gap: 13px;
+ min-height: 92px;
+ padding: 15px 18px;
+ border-top: 3px solid var(--tone);
+}
+.statContent[data-tone="green"] {--tone: #087961; --tint: #def5eb}
+.statContent[data-tone="blue"] {--tone: #315bc6; --tint: #e7efff}
+.statContent[data-tone="amber"] {--tone: #a85c12; --tint: #fff1db}
+.statContent > div > span {display: block; color: #4e435f}
+.statContent strong {display: block; font-size: 26px; line-height: 1.35; font-variant-numeric: tabular-nums}
+.statIcon {
+ display: grid;
+ place-items: center;
+ flex: 0 0 43px;
+ height: 43px;
+ border-radius: 11px;
+ color: var(--tone);
+ background: var(--tint);
+}
+
+.toolbar {padding: 16px 20px}
+.filters {
+ display: grid;
+ grid-template-columns: minmax(235px, 2fr) repeat(2, minmax(160px, 1fr)) repeat(2, minmax(115px, .7fr));
+ gap: 12px;
+ align-items: start;
+}
+.sortbar {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: end;
+ gap: 10px 14px;
+ margin-top: 12px;
+}
+.filter, .search {
+ min-width: 0;
+ display: flex;
+ flex-direction: column;
+ gap: 5px;
+ color: #382b4a;
+ font-weight: 650;
+}
+.filter > span {display: flex; align-items: center; gap: 7px}
+.filter select {
+ width: 100%;
+ min-height: 44px;
+ padding-block: 8px;
+ font-weight: 400;
+ background: #fcfaff;
+}
+.sortbar .filter {min-width: min(100%, 145px)}
+.sortbar > button {margin-left: auto}
+.projectOptions, .projectOptions label {display: flex; flex-wrap: wrap; align-items: center; gap: 6px}
+.projectOptions {font-size: 13px}
+.projectOptions select {padding: 4px 6px; border-radius: 7px}
+.projectOptions button {padding: 4px 5px}
+.searchInput {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ min-height: 44px;
+ padding: 0 11px;
+ border: 1px solid #d8cce9;
+ border-radius: 9px;
+ background: #fcfaff;
+ color: #6946a2;
+}
+.searchInput:focus-within {border-color: #8b58e5; box-shadow: 0 0 0 3px #8b58e521}
+.searchInput svg {flex: none}
+.searchInput input, .searchInput input:focus {
+ width: 100%;
+ padding: 8px 0;
+ border: 0;
+ background: transparent;
+ box-shadow: none;
+ font-weight: 400;
+}
+
+.directory {container: employee-directory / inline-size}
+.count {
+ display: inline-flex;
+ align-items: center;
+ align-self: center;
+ padding: 4px 9px;
+ border-radius: 7px;
+ background: #eee5ff;
+ color: #5b2bb0;
+ font-size: 13px;
+ font-weight: 700;
+ white-space: nowrap;
+}
+.table {min-width: 810px}
+.table th {
+ text-transform: uppercase;
+ letter-spacing: .04em;
+ background: #f5f0fc;
+ color: #493960;
+ font-size: 12px;
+}
+.table :is(th,td) {padding: 12px 14px}
+.table tbody tr:hover {background: #fbf8ff}
+.table .identity small {margin-top: 3px; color: #594d6b}
+.identity {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ overflow-wrap: anywhere;
+}
+.identity > div {min-width: 0}
+.identity strong {font-size: 14px}
+.avatar, .role {background: var(--role-bg, #e7efff); color: var(--role-ink, #2949a3)}
+.avatar {
+ flex: 0 0 38px;
+ height: 38px;
+ display: grid;
+ place-items: center;
+ border-radius: 10px;
+ font-size: 12px;
+ font-weight: 750;
+}
+.avatar[data-role="Admin"], .role[data-role="Admin"] {--role-bg: #ede4ff; --role-ink: #5b2bb0}
+.avatar[data-role="HR"], .role[data-role="HR"] {--role-bg: #daf4ef; --role-ink: #0f6858}
+.avatar[data-role="Approver"], .role[data-role="Approver"] {--role-bg: #fff0d5; --role-ink: #854b06}
+.badges, .projects {display: flex; flex-wrap: wrap; align-items: center; gap: 5px}
+.role, .status, .projects > span {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 4px 8px;
+ border-radius: 7px;
+ font-size: 12px;
+ font-weight: 700;
+}
+.projects > span {background: #f0eaf9; color: #543c77}
+.projects > .muted {background: transparent; padding-inline: 0; font-weight: 400}
+.status {background: #eeeaf2; color: #584a64; white-space: nowrap}
+.status[data-status="Active"], .status[data-status="Current"] {background: #ddf3e8; color: #146344}
+.status[data-status="Inactive"] {background: #fae6ee; color: #912648}
+.status[data-status="Upcoming"] {background: #fff0d5; color: #854b06}
+.status::before {content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor}
+.open, .back {
+ display: inline-flex;
+ align-items: center;
+ gap: 7px;
+ border-radius: 9px;
+ background: #6736cc;
+ color: #fff;
+ font-weight: 650;
+ padding: 8px 11px;
+ white-space: nowrap;
+}
+.open:hover {background: #5426b3}
+.back {width: fit-content; background: #f7f1ff; color: #5529a6}
+.back:hover {background: #efe3ff}
+.muted {color: #62566f}
+
+.userToolbar {
+ display: grid;
+ grid-template-columns: minmax(230px, 2fr) repeat(4, minmax(130px, 1fr));
+ align-items: center;
+ gap: 11px;
+ padding: 14px 18px;
+}
+.userToolbar select {min-width: 0; min-height: 44px; background: #fff}
+.userToolbar .searchInput {background: #fff; color: #315abc}
+.userDirectory {container: user-directory / inline-size; background: #fff}
+.userDirectory .count {background: #e5eeff; color: #2451ac}
+.userTable {width: 100%; table-layout: fixed; min-width: 0; border-collapse: collapse; color: #172d48}
+.userTable :is(th,td) {padding: 12px 10px; text-align: left}
+.userTable th {background: #eef3fa; color: #344c69; font-size: 12px; text-transform: uppercase; letter-spacing: .035em}
+.userTable tbody tr:hover {background: #f6f9fe}
+.userTable td {border-bottom: 1px solid #e3eaf3; overflow-wrap: anywhere}
+.userTable .role {white-space: nowrap}
+.userTable tr:last-child td {border-bottom: 0}
+.userTable small {display: block; margin-top: 3px; color: #50617a}
+.userTable .avatar {background: #2158c8; color: #fff}
+.userTable .avatar[data-role="Admin"] {background: #6e36c9}
+.userTable .avatar[data-role="HR"] {background: #087667}
+.userTable .avatar[data-role="Approver"] {background: #a64416}
+.hierarchyStatus {display: inline-flex; padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: 700; white-space: nowrap}
+.hierarchyStatus[data-defined="false"] {
+ background: linear-gradient(165deg, #c82d43, #a9162e);
+ color: #fff;
+ box-shadow: inset 0 1px 0 #ffffff55, 0 2px 5px #a9162e32;
+}
+.hierarchyStatus[data-defined="true"] {background: #dff4eb; color: #126548}
+.userActions {display: flex; flex-wrap: wrap; gap: 7px}
+.userActions .open {background: #2459c5; font-size: 13px}
+.userActions .open:hover {background: #1d4597}
+.userActions .open:last-child {background: #6334b8}
+.userActions .open:last-child:hover {background: #4d248f}
+
+.profile {display: grid; gap: 16px}
+.profile .profileHeader {
+ display: flex;
+ align-items: center;
+ gap: 18px;
+ padding: clamp(16px, 3vw, 27px);
+ border: 1px solid #dfd3f2;
+ background: linear-gradient(115deg, #fcfaff, #f0e8fc);
+}
+.profileHeader .avatar {flex-basis: 64px; height: 64px; font-size: 22px; border-radius: 15px}
+.profileIdentity {flex: 1; min-width: 0; overflow-wrap: anywhere}
+.profileIdentity h1 {margin-bottom: 4px}
+.profileIdentity h1:focus {outline: none}
+.profileIdentity p {margin: 0}
+.profileIdentity a {color: #5730aa; text-decoration: underline; text-underline-offset: 2px}
+.profileStatus {display: flex; flex-wrap: wrap; gap: 8px; justify-content: end}
+.profileGrid {display: grid; grid-template-columns: minmax(0, 2fr) minmax(245px, 1fr); gap: 16px}
+.profilePanel {padding: clamp(15px, 2vw, 22px)}
+.profilePanel h2 {display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 14px}
+.profilePanel h2 svg {color: #6736b6}
+.detailGrid, .relationships {margin: 0; display: grid; gap: 9px}
+.detailGrid {grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr))}
+.detailGrid > div, .relationships > div {min-width: 0; padding: 9px 11px; border-radius: 9px; background: #f8f5fc}
+.detailGrid dt, .relationships dt {font-size: 12px; color: #5c4e70}
+.detailGrid dd, .relationships dd {margin: 3px 0 0; font-weight: 650; overflow-wrap: anywhere}
+
+.assignmentList {display: grid; gap: 9px; list-style: none; margin: 0; padding: 0}
+.assignmentList li {
+ --project-color: #6940b9;
+ --project-tint: #f5efff;
+ display: grid;
+ grid-template-columns: auto minmax(0, 1fr) auto;
+ align-items: center;
+ gap: 11px;
+ padding: 11px 14px;
+ border-left: 3px solid var(--project-color);
+ border-radius: 10px;
+ background: var(--project-tint);
+}
+.assignmentList li[data-color="1"] {--project-color: #09755f; --project-tint: #eefaf5}
+.assignmentList li[data-color="2"] {--project-color: #325bc4; --project-tint: #eff4ff}
+.assignmentList li[data-color="3"] {--project-color: #955100; --project-tint: #fff6e8}
+.assignmentIcon {
+ display: grid;
+ place-items: center;
+ width: 35px;
+ height: 35px;
+ border-radius: 9px;
+ background: #fff;
+ color: var(--project-color);
+}
+.assignmentIdentity strong {display: block; color: #20172c}
+.assignmentIdentity small, .assignmentDates > span:first-child {display: flex; align-items: center; gap: 5px; color: #51445f; font-size: 13px}
+.assignmentIdentity svg, .assignmentDates svg {flex: none; color: var(--project-color)}
+.assignmentDates {display: grid; justify-items: end; gap: 5px}
+
+@media (max-width: 1200px) {
+ .filters {grid-template-columns: repeat(4, minmax(0, 1fr))}
+ .search {grid-column: 1 / -1}
+ .userToolbar {grid-template-columns: repeat(4, minmax(0, 1fr))}
+ .userToolbar .searchInput {grid-column: 1 / -1}
+}
+@media (max-width: 900px) {
+ .profileGrid {grid-template-columns: 1fr}
+}
+@container employee-directory (max-width: 809px) {
+ .table {min-width: 0}
+ .table thead {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+ .table, .table tbody, .table tr, .table td {display: block}
+ .table tr {padding: 12px 15px; border-bottom: 1px solid #eee8f6}
+ .table tr:last-child {border-bottom: 0}
+ .table td {padding: 4px 0; border: 0; overflow-wrap: anywhere}
+ .table td[data-label] {display: grid; grid-template-columns: minmax(6.7rem, 41%) minmax(0, 1fr); gap: 8px}
+ .table td[data-label]::before {content: attr(data-label); color: #57476d; font-size: 13px}
+ .table .open {margin-top: 3px}
+}
+@container user-directory (max-width: 1099px) {
+ .userTable {min-width: 0}
+ .userTable thead {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+ .userTable, .userTable tbody, .userTable tr, .userTable td {display: block}
+ .userTable tr {padding: 12px 15px; border-bottom: 1px solid #e3eaf3}
+ .userTable td {padding: 4px 0; border: 0}
+ .userTable td[data-label] {display: grid; grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr); gap: 8px}
+ .userTable td[data-label]::before {content: attr(data-label); color: #50617a; font-size: 13px}
+ .userActions {margin-top: 4px}
+}
+@media (max-width: 610px) {
+ .filters {grid-template-columns: repeat(2, minmax(0, 1fr))}
+ .filters fieldset {min-width: 0}
+ .toolbar {padding: 13px}
+ .userToolbar {grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 13px}
+ .profileHeader {flex-wrap: wrap}
+ .profileStatus {width: 100%; justify-content: start}
+ .assignmentList li {grid-template-columns: auto minmax(0, 1fr)}
+ .assignmentDates {grid-column: 2; justify-items: start}
+}
+
+.userTable th:first-child {
+  width: 16%;
+}
+
+.userName {
+  min-width: 0;
+  max-width: 22rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.userEmail {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.userActions button,
+.hierarchyStatus {
+  white-space: nowrap;
+}
+
+@container user-directory (min-width: 1100px) {
+  .userTable th:nth-child(2) {width: 7%}
+  .userTable th:nth-child(4) {width: 144px}
+  .userTable th:nth-child(5) {width: 10%}
+  .userTable th:nth-child(6) {width: 9%}
+  .userTable th:nth-child(7) {width: 12%}
+  .userTable th:last-child {width: 166px}
+  .userTable th {box-sizing: border-box; white-space: normal}
+  .userActions {flex-direction: column; align-items: flex-start}
+}
+
+@container user-directory (max-width: 1099px) {
+  .userTable td[data-label="Email"] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .userEmail {max-width: 100%}
+}

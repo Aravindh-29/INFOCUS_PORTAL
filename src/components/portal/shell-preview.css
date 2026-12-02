@@ -1,0 +1,106 @@
+/* Reversible shell appearance preview. Page content and workflows are unchanged. */
+.shell-preview.portal-navigation{background:transparent}
+.shell-preview.portal-navigation .topbar{margin-left:0;height:88px;padding:18px 30px 18px 28px;border:0;background:transparent;box-shadow:none;backdrop-filter:none;position:relative;z-index:42;gap:24px}
+.shell-preview .portal-header-brand{display:flex;flex-direction:column;flex-shrink:0;width:176px;margin-right:0}
+.shell-preview .portal-header-brand>span{font-size:14px;letter-spacing:.2px;margin-top:4px;color:#6020c1}
+.shell-preview .portal-workspace-header{flex:1}
+.shell-preview .portal-workspace-header>.icon-button{color:#655477}
+.shell-preview .portal-sidebar{top:88px;background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+.shell-preview .portal-sidebar-brand{display:none}
+.shell-preview .portal-sidebar-nav{padding-top:20px}
+.shell-preview .portal-sidebar-footer{border:0;background:transparent;padding-bottom:14px}
+.shell-preview .portal-sidebar-user{display:none}
+.shell-preview .portal-sidebar-collapse{color:#604e77}
+.shell-preview .portal-sidebar-collapse:hover{background:#ffffff45}
+.shell-preview .portal-nav-section{border:0}
+.shell-preview .portal-nav-group-button,.shell-preview .portal-nav-item{color:#40304f}
+.shell-preview .portal-nav-group-button:hover,.shell-preview .portal-nav-item:hover{background:#ffffff55}
+.shell-preview .portal-nav-group-button.current:not(.expanded),.shell-preview .portal-nav-item.active{background:linear-gradient(110deg,#e0c4fc,#c8a1f1);color:#492075;box-shadow:0 4px 12px #7138d412;border-left-color:transparent}
+.shell-preview .portal-nav-count{background:#f5eaff}
+.shell-preview.portal-navigation .main{padding-top:24px;background:transparent;min-height:calc(100vh - 88px)}
+.portal-profile-menu{position:relative;color:#211631}
+.portal-profile-menu>summary{display:flex;align-items:center;gap:15px;cursor:pointer;list-style:none;padding:4px 10px;border-radius:12px}
+.portal-profile-menu>summary::-webkit-details-marker{display:none}
+.shell-preview .portal-profile-menu .avatar{width:54px;height:54px;box-shadow:none;background:#d9c7fa80;border:2px solid #fff;font-size:16px;color:#6c31ca}
+.shell-preview .portal-profile-menu .identity{display:flex;min-width:115px;gap:5px}
+.shell-preview .portal-profile-menu .identity strong{font-size:16px;line-height:1.4;color:#211631;font-weight:700}
+.shell-preview .portal-profile-menu .identity>span{align-self:flex-start;font-size:13px;line-height:1.4;padding:4px 11px;background:#dac5fb90;border-radius:9px;color:#6324c1}
+.portal-profile-menu>summary>svg{color:#38234f;margin-left:8px;transition:transform .15s}
+.portal-profile-menu[open]>summary>svg{transform:rotate(180deg)}
+.portal-profile-menu>summary:hover{background:#ffffff35}
+.portal-profile-menu>summary:focus-visible{outline:2px solid #8650df;outline-offset:3px}
+.portal-profile-dropdown{position:absolute;right:0;top:calc(100% + 10px);min-width:220px;background:#fff;border:1px solid #e6dcf0;box-shadow:0 12px 40px #371d5e20;border-radius:12px;padding:12px;z-index:60}
+.portal-profile-environment{display:flex;align-items:center;gap:8px;padding:9px 10px;color:#51415e;font-size:13px}
+.portal-profile-dropdown button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 10px;background:transparent;border:0;border-radius:7px;font:inherit;font-size:14px;color:#4b256e;cursor:pointer}
+.portal-profile-dropdown button:hover{background:#f4eefb}
+@media(max-width:950px) and (min-width:701px){.shell-preview .portal-header-brand{width:158px}.shell-preview.portal-navigation .topbar{padding-left:21px}}
+@media(max-width:700px){.shell-preview.portal-navigation .topbar{height:68px;padding:14px 16px;gap:12px}.shell-preview .portal-header-brand{width:130px}.shell-preview .portal-header-brand>span{font-size:11px}.shell-preview .portal-workspace-header{flex:0}.shell-preview .topbar-right{margin-left:auto}.shell-preview .portal-profile-menu>summary{padding:0;gap:5px}.shell-preview .portal-profile-menu .avatar{width:40px;height:40px;font-size:13px}.shell-preview .portal-profile-menu .identity{display:none}.shell-preview .portal-profile-menu>summary>svg{width:15px;margin-left:1px}.shell-preview .portal-sidebar{top:0;background:#f2edfc;z-index:55}.shell-preview .portal-sidebar-brand{display:flex;border:0}.shell-preview.portal-navigation .main{min-height:calc(100vh - 68px);padding-top:18px}.shell-preview .portal-profile-dropdown{min-width:200px}}
+/* Keep navigation stationary while page content scrolls underneath it. */
+.shell-preview.portal-navigation{height:100dvh;overflow:hidden}.shell-preview.portal-navigation .topbar{position:fixed;inset:0 0 auto 0;width:100%;height:88px;background:transparent;z-index:42}
+.shell-preview.portal-navigation .main{position:fixed;inset:88px 0 0 0;padding-top:24px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:700px){.shell-preview.portal-navigation .topbar{height:68px}.shell-preview.portal-navigation .main{top:68px;padding-top:18px;min-height:0}}
+
+/* Dialogs render at document level, above the fixed header and sidebar. */
+.modal-backdrop{z-index:1000}
+.shell-preview.portal-navigation .topbar{border-bottom:1px solid #a88aca40}
+.shell-preview .portal-sidebar{border-right:1px solid #a88aca40}
+/* Subtle modal scrollbar, inset from the rounded dialog corners. */
+.modal-backdrop .modal{scrollbar-width:thin;scrollbar-color:#b7a2d5 transparent;scrollbar-gutter:stable;overscroll-behavior:contain}
+.modal-backdrop .modal::-webkit-scrollbar{width:8px;height:8px}
+.modal-backdrop .modal::-webkit-scrollbar-track{background:transparent;margin-block:20px}
+.modal-backdrop .modal::-webkit-scrollbar-thumb{background:#b7a2d5;border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+.modal-backdrop .modal::-webkit-scrollbar-thumb:hover{background-color:#9674c2}
+.modal-backdrop .modal::-webkit-scrollbar-button{display:none;width:0;height:0}
+.modal-backdrop .modal::-webkit-scrollbar-corner{background:transparent}
+@supports selector(::-webkit-scrollbar){.modal-backdrop .modal{scrollbar-width:auto;scrollbar-color:auto}}
+
+/* Consistent scrollbars across portal pages, navigation, tables and dialogs. */
+.portal-navigation,.portal-navigation *,.modal-backdrop,.modal-backdrop *{scrollbar-width:thin;scrollbar-color:#b7a2d5 transparent}
+.portal-navigation::-webkit-scrollbar,.portal-navigation *::-webkit-scrollbar,.modal-backdrop::-webkit-scrollbar,.modal-backdrop *::-webkit-scrollbar{width:8px;height:8px}
+.portal-navigation::-webkit-scrollbar-track,.portal-navigation *::-webkit-scrollbar-track,.modal-backdrop::-webkit-scrollbar-track,.modal-backdrop *::-webkit-scrollbar-track{background:transparent;margin:10px}
+.portal-navigation::-webkit-scrollbar-thumb,.portal-navigation *::-webkit-scrollbar-thumb,.modal-backdrop::-webkit-scrollbar-thumb,.modal-backdrop *::-webkit-scrollbar-thumb{background:#b7a2d5;border:2px solid transparent;border-radius:999px;background-clip:padding-box}
+.portal-navigation::-webkit-scrollbar-thumb:hover,.portal-navigation *::-webkit-scrollbar-thumb:hover,.modal-backdrop::-webkit-scrollbar-thumb:hover,.modal-backdrop *::-webkit-scrollbar-thumb:hover{background-color:#9674c2}
+.portal-navigation::-webkit-scrollbar-button,.portal-navigation *::-webkit-scrollbar-button,.modal-backdrop::-webkit-scrollbar-button,.modal-backdrop *::-webkit-scrollbar-button{display:none;width:0;height:0}
+.portal-navigation::-webkit-scrollbar-corner,.portal-navigation *::-webkit-scrollbar-corner,.modal-backdrop::-webkit-scrollbar-corner,.modal-backdrop *::-webkit-scrollbar-corner{background:transparent}
+@supports selector(::-webkit-scrollbar){.portal-navigation,.portal-navigation *,.modal-backdrop,.modal-backdrop *{scrollbar-width:auto;scrollbar-color:auto}}
+
+/* Welcome and calendar date in the fixed portal header. */
+.shell-preview .portal-header-greeting{display:flex;min-width:0;flex-direction:column;gap:3px;line-height:1.2}
+.shell-preview .portal-header-greeting strong{color:#5827a7;font-size:clamp(20px,1.85vw,28px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell-preview .portal-header-greeting span{color:#704a95;font-size:16px;white-space:nowrap}
+.shell-preview .portal-header-date{display:flex;align-items:center;gap:10px;margin-right:14px;color:#523b6c;font-size:14px;white-space:nowrap}
+.shell-preview .portal-header-date-short{display:none}
+@media(max-width:950px){
+ .shell-preview .portal-header-date{gap:6px;margin-right:0}
+ .shell-preview .portal-header-date-full{display:none}
+ .shell-preview .portal-header-date-short{display:inline}
+}
+@media(max-width:700px){
+ .shell-preview.portal-navigation .topbar{padding-inline:12px;gap:8px}
+ .shell-preview .portal-header-brand{width:clamp(82px,24vw,116px)}
+ .shell-preview .portal-header-brand>span{font-size:10px;white-space:nowrap}
+ .shell-preview .portal-workspace-header{flex:1;gap:6px}
+ .shell-preview .portal-workspace-header>.icon-button{flex:0 0 30px;width:30px;height:34px;padding:0}
+ .shell-preview .portal-header-greeting strong{font-size:16px}
+ .shell-preview .portal-header-greeting span{font-size:12px}
+ .shell-preview .portal-header-date{font-size:12px}
+ .shell-preview .topbar-right{flex-shrink:0;gap:7px}
+}
+@media(max-width:480px){
+ .shell-preview .portal-header-date svg,.shell-preview .portal-profile-menu>summary>svg{display:none}
+ .shell-preview .portal-profile-menu .avatar{width:34px;height:34px;font-size:12px}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portal-header-greeting > strong,
+  .portal-header-greeting > span {
+    width: fit-content;
+    max-width: 100%;
+    animation: portal-greeting-type 650ms steps(var(--greeting-steps, 12), end) both;
+  }
+  .portal-header-greeting > span {animation-delay: 680ms}
+}
+@keyframes portal-greeting-type {
+  from {clip-path: inset(0 100% 0 0)}
+  to {clip-path: inset(0)}
+}

@@ -1,0 +1,103 @@
+.tabs {
+ display: flex;
+ gap: 4px;
+ max-width: 100%;
+ margin-bottom: 22px;
+ overflow-x: auto;
+ border-bottom: 1px solid #d9cde9;
+ scrollbar-width: thin;
+ scrollbar-color: #bdadd3 transparent;
+}
+.tabs button {
+ position: relative;
+ flex: 0 0 auto;
+ min-height: 48px;
+ padding: 11px 17px 13px;
+ border-bottom: 2px solid transparent;
+ background: transparent;
+ color: #49405b;
+ font-size: 14px;
+ font-weight: 600;
+ text-align: center;
+ white-space: nowrap;
+}
+.tabs button:hover {
+ background: #f8f4ff91;
+ color: #4c239b;
+}
+.tabs button[aria-selected="true"] {
+ border-bottom-color: #7543da;
+ color: #4d1faf;
+}
+.tabs button:focus-visible {
+ border-radius: 6px;
+ outline-offset: -4px;
+}
+.actions {
+ display: flex;
+ justify-content: flex-end;
+ padding: 16px 25px;
+ border-top: 1px solid #ebe5f3;
+}
+@media (max-width: 600px) {
+ .tabs {margin-bottom: 15px}
+ .tabs button {padding-inline: 13px}
+ .actions {padding-inline: 16px}
+}
+
+
+.leavePanel > * + * {
+ margin-top: 20px;
+}
+
+.rules {display:grid}
+.rule {
+ display:grid;
+ grid-template-columns:minmax(160px,1fr) minmax(130px,auto) 125px auto;
+ align-items:center;
+ gap:16px;
+ padding:15px 25px;
+}
+.rule+.rule {border-top:1px solid #eee8f4}
+.rule h3 {margin:0;color:#211736;font-size:15px}
+.rule p {margin:3px 0 0;color:#574a67;font-size:13px;line-height:1.45}
+.toggle {display:inline-flex;align-items:center;gap:9px;color:#29203b;font-weight:600}
+.toggle input[role="switch"] {
+ appearance:none;
+ width:39px;
+ height:23px;
+ position:relative;
+ flex:none;
+ margin:0;
+ padding:0;
+ border:1px solid #8e849d;
+ border-radius:20px;
+ background:#eeeaf2;
+ cursor:pointer;
+}
+.toggle input[role="switch"]::before {
+ content:"";
+ position:absolute;
+ top:3px;
+ left:3px;
+ width:15px;
+ height:15px;
+ border-radius:50%;
+ background:#6e637f;
+}
+.toggle input[role="switch"]:checked {border-color:#6331c1;background:#7543d4}
+.toggle input[role="switch"]:checked::before {transform:translateX(16px);background:white}
+.toggle input[role="switch"]:focus-visible {outline:2px solid #6331c1;outline-offset:3px}
+.wait {display:grid;gap:4px;font-size:13px;font-weight:600}
+.wait input {width:100%;min-height:38px}
+.rowActions {display:flex;align-items:center;gap:14px;white-space:nowrap}
+.remove {background:none;color:#a21c43;font-weight:650;padding:6px 0}
+.remove:hover {text-decoration:underline}
+.removeButton {border-radius:10px;padding:11px 16px;background:#ad2147;color:white;font-weight:650}
+.removeButton:hover {background:#90173a}
+@media (max-width:840px) {
+ .rule {grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 14px;padding:16px}
+ .rule>div {grid-column:1/-1}
+ .rule>button {grid-column:2;justify-self:start}
+}
+

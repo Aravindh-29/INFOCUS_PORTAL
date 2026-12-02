@@ -1,0 +1,8 @@
+.employee-email {display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;flex-wrap:wrap}
+.employee-email-text {flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.employee-email-copy {display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;padding:0;border:1px solid #d8ccec;border-radius:6px;color:#6231b8;background:#f5f0ff;cursor:pointer}
+.employee-email-copy:focus-visible {outline:2px solid #7545d4;outline-offset:2px}
+.employee-email-full {padding:12px;border:1px solid #d8ccec;border-radius:10px;background:#f2f3f7}
+.employee-email-full .employee-email-text {white-space:normal;overflow-wrap:anywhere}
+.employee-email-status {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.employee-email-error {flex-basis:100%;color:#a32744;font-size:12px}

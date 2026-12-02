@@ -1,0 +1,26 @@
+.azure-schedule {display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin:1rem 0 .5rem}
+.azure-schedule button {display:inline-flex;align-items:center;gap:.5rem}
+.azure-countdown {display:inline-block;padding:.2rem .55rem;border-radius:1rem;color:#5633a5;background:#eee8ff;font-variant-numeric:tabular-nums}
+.azure-spinning {animation:azure-sync-turn 1s linear infinite}
+@keyframes azure-sync-turn {to {transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.azure-spinning {animation:none}}
+
+.azure-tabs{display:flex;gap:1rem;margin:1rem 0;border-bottom:1px solid #d8ccec}.azure-tabs button{padding:12px 18px;background:transparent;border:0;border-bottom:3px solid transparent;color:#66517c}.azure-tabs button[aria-pressed="true"]{color:#6231c6;border-bottom-color:#6231c6;font-weight:700}
+
+.azure-setup-guide {line-height:1.65;color:#4d4263}
+.azure-setup-guide .azure-tabs {flex-wrap:wrap;gap:.25rem}
+.azure-setup-guide .azure-tabs button {padding:.6rem .8rem}
+.azure-setup-guide h3 {color:#39215f;font-size:1.15rem;margin:1.5rem 0 .75rem}
+.azure-setup-guide ol {padding-left:1.6rem;display:grid;gap:1.25rem}
+.azure-setup-guide li::marker {color:#7139c9;font-weight:700}
+.azure-setup-guide li>strong {color:#352449}
+.azure-setup-guide p {margin:.5rem 0 .8rem}
+.azure-setup-guide code {overflow-wrap:anywhere;font-size:.9em}
+.azure-guide-value {display:block;padding:.75rem 1rem;background:#f1ebff;border:1px solid #dfd3f4;border-radius:.6rem;color:#57339b}
+.azure-guide-note,.azure-guide-success {padding:1rem;border-radius:.65rem;margin:.8rem 0;background:#f1ebff;border-left:3px solid #8252cb}
+.azure-guide-success {background:#e9f7f0;border-color:#23996e;color:#21664e}
+.azure-guide-fixes dt {font-weight:700;color:#352449;margin-top:1.25rem}
+.azure-guide-fixes dd {margin:.4rem 0 1rem}
+.azure-guide-footer {display:flex;flex-wrap:wrap;gap:.6rem;border-top:1px solid #e2d9ef;padding-top:1rem;margin-top:1.5rem}
+
+.azure-confirm-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }

@@ -1,0 +1,46 @@
+# Dependencies and generated builds
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# Local environment and saved Microsoft Entra credentials
+.env
+.env.*
+!.env.example
+
+# Private keys and certificate bundles
+*.pem
+*.key
+*.pfx
+*.p12
+*.ppk
+
+# Local login credentials and process state
+.local-credentials.txt
+.november-2026-credentials.txt
+.november-2026-credentials.pending
+*-credentials.txt
+*-credentials.pending
+*.pid
+
+# Logs, tests and coverage output
+*.log
+coverage/
+test-results/
+playwright-report/
+
+# Local database files and backup archives (keep SQL migrations tracked)
+*.dump
+*.backup
+*.sqlite
+*.sqlite3
+backups/
+*.tar.gz
+*.zip
+
+# Machine-specific files
+.DS_Store
+Thumbs.db
+Desktop.ini

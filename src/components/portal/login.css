@@ -1,0 +1,24 @@
+.login-card .microsoft-sign-in {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ width:100%;
+ min-height:48px;
+ margin-top:16px;
+ padding:12px 16px;
+ border:1px solid #8c8c8c;
+ border-radius:8px;
+ background:#fff;
+ color:#323130;
+ font-family:'Segoe UI',Arial,sans-serif;
+ font-size:15px;
+ font-weight:600;
+ line-height:1.4;
+ text-decoration:none;
+ transition:background-color .15s,border-color .15s,box-shadow .15s;
+}
+.login-card .microsoft-sign-in svg {flex-shrink:0}
+.login-card .microsoft-sign-in:hover {background:#f5f5f5;border-color:#605e5c;box-shadow:0 2px 6px #0000000d}
+.login-card .microsoft-sign-in:active {background:#edebe9}
+.login-card .microsoft-sign-in:focus-visible {outline:3px solid #6054c7;outline-offset:3px}

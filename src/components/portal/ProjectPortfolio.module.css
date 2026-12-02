@@ -1,0 +1,351 @@
+.surface:global(.panel) {
+ background: #fff;
+ border-color: #e7e1f1;
+}
+
+.directory {
+ container-type: inline-size;
+ padding: clamp(15px, 2.2vw, 28px);
+}
+
+.directoryHeader {
+ display: flex;
+ align-items: center;
+ gap: 11px;
+ margin-bottom: 16px;
+}
+
+.directoryHeader h2 {margin: 0; font-size: 21px}
+.total {
+ display: grid;
+ place-items: center;
+ min-width: 29px;
+ min-height: 27px;
+ border-radius: 8px;
+ padding: 2px 8px;
+ background: #ede4ff;
+ color: #5427a7;
+ font-weight: 700;
+}
+
+.search {
+ display: flex;
+ align-items: center;
+ gap: 11px;
+ padding: 0 13px;
+ margin-bottom: 12px;
+ border: 1px solid #d1c7e1;
+ border-radius: 9px;
+ color: #524468;
+}
+
+.search:focus-within {outline: 2px solid #8555dd; outline-offset: 2px}
+.search svg {flex: none; color: #7451a5}
+.search input,
+.search input:focus {
+ flex: 1;
+ width: 100%;
+ min-width: 0;
+ padding: 11px 0;
+ border: 0;
+ background: transparent;
+ box-shadow: none;
+}
+.search input::placeholder {color: #70677e}
+.search > span {white-space: nowrap; font-size: 13px; font-weight: 650}
+
+.directoryTable {
+ border-collapse: separate;
+ border-spacing: 0 9px;
+}
+
+.directoryTable thead th {
+ background: transparent;
+ padding: 0 14px 3px;
+ color: #524468;
+ font-size: 11px;
+ font-weight: 700;
+ text-transform: uppercase;
+ letter-spacing: .055em;
+}
+
+.directoryTable tbody :is(th, td) {
+ padding: 13px 14px;
+ border-block: 1px solid #ded6ec;
+ background: #fff;
+ font-size: 14px;
+ color: #453855;
+}
+
+.directoryTable tbody th {
+ border-left: 1px solid #ded6ec;
+ border-radius: 11px 0 0 11px;
+ white-space: normal;
+}
+
+.directoryTable tbody tr > :last-child {
+ border-right: 1px solid #ded6ec;
+ border-radius: 0 11px 11px 0;
+}
+
+.directoryTable tbody tr:hover > * {
+ border-color: #b79de7;
+ background: #fcfaff;
+}
+
+.directoryTable thead th:last-child,
+.actionCell {text-align: right}
+
+.nameCell {width: 32%}
+.locationCell {width: 25%}
+.projectName, .location, .memberCount, .openProject {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+}
+.projectName {gap: 12px; color: var(--ink); overflow-wrap: anywhere}
+.location {overflow-wrap: anywhere}
+.location svg, .memberCount svg {flex: none; color: #7547c2}
+.memberCount {white-space: nowrap}
+
+.projectIcon {
+ display: grid;
+ place-items: center;
+ width: 43px;
+ height: 43px;
+ border-radius: 11px;
+ background: #ede4ff;
+ color: #5b2bb0;
+ flex: none;
+}
+
+.active, .inactive {
+ display: inline-block;
+ border-radius: 7px;
+ padding: 4px 9px;
+ font-size: 12px;
+ font-weight: 700;
+ white-space: nowrap;
+}
+.active {background: #dcf4e9; color: #136647}
+.inactive {background: #f0edf4; color: #534962}
+
+.openProject {
+ justify-content: center;
+ min-height: 38px;
+ padding: 7px 12px;
+ border-radius: 8px;
+ background: #6736cc;
+ color: #fff;
+ font-weight: 650;
+ white-space: nowrap;
+}
+.openProject:hover {background: #5426b3}
+
+.metadata, .metadata > span {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+}
+
+.metadata {color: #504768; flex-wrap: wrap; column-gap: 16px}
+.metadata svg {color: #7148af; flex: none}
+.description {margin: 0}
+
+.back, .remove, .danger {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ border-radius: 10px;
+ font-weight: 650;
+}
+
+.back {
+ margin-bottom: 16px;
+ min-height: 36px;
+ color: #5529a6;
+ background: #f7f1ff;
+ padding: 6px 11px;
+}
+
+.back:hover {background: #efe3ff}
+.remove {
+ color: #a22242;
+ background: #fff1f4;
+ border: 1px solid #efc9d2;
+ min-height: 39px;
+ padding: 7px 12px;
+ white-space: nowrap;
+}
+.remove:hover {background: #fde3e9}
+.danger {
+ min-height: 43px;
+ color: #fff;
+ background: #aa2046;
+ padding: 10px 17px;
+}
+.danger:hover {background: #871a38}
+
+.addEmployee:global(.primary) {
+ border-color: #148877;
+ background: linear-gradient(135deg, #148477, #096658);
+ box-shadow: 0 4px 12px #0b716629;
+}
+
+.teamPanel {container: project-team / inline-size}
+.teamSearch {padding: 16px 24px 0}
+.members {min-width: 740px}
+.members thead th {
+ background: #f5f0fc;
+ color: #524468;
+ font-size: 12px;
+ letter-spacing: .04em;
+ text-transform: uppercase;
+}
+.members :is(th, td) {padding: 12px 15px}
+.members tbody tr:hover {background: #fcfaff}
+.members td small {margin-top: 3px}
+
+.employeeLink {
+ display: inline-flex;
+ align-items: center;
+ gap: 10px;
+ padding: 2px 0;
+ background: transparent;
+ text-align: left;
+ color: var(--ink);
+}
+.employeeLink strong {font-size: 14px}
+.employeeLink:hover strong {color: #5726af; text-decoration: underline}
+.employeeIcon, .rolePill {
+ background: var(--role-bg, #e8eeff);
+ color: var(--role-ink, #2844a4);
+}
+.employeeIcon {
+ flex: 0 0 36px;
+ height: 36px;
+ display: grid;
+ place-items: center;
+ border-radius: 10px;
+ font-size: 12px;
+ font-weight: 700;
+}
+.roleList {display: flex; flex-wrap: wrap; gap: 5px}
+.rolePill, .assignmentStatus {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ padding: 4px 8px;
+ border-radius: 7px;
+ font-size: 12px;
+ font-weight: 700;
+ white-space: nowrap;
+}
+.employeeIcon[data-role="Admin"], .rolePill[data-role="Admin"] {--role-bg: #eee4ff; --role-ink: #5b2bb0}
+.employeeIcon[data-role="HR"], .rolePill[data-role="HR"] {--role-bg: #dcf3ed; --role-ink: #116958}
+.employeeIcon[data-role="Approver"], .rolePill[data-role="Approver"] {--role-bg: #fff0d7; --role-ink: #854b06}
+.assignmentStatus {background: #eeebf2; color: #594c68}
+.assignmentStatus[data-status="Current"] {background: #dcf4e9; color: #136647}
+.assignmentStatus[data-status="Scheduled"] {background: #fff0d7; color: #854b06}
+.assignmentStatus::before {content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor}
+.teamActions {display: flex; flex-wrap: wrap; gap: 6px}
+.teamActions :is(.openProject, .remove, .editAssignment) {min-height: 34px; padding: 5px 9px; font-size: 12px}
+.projectTeamActions {flex-wrap: wrap}
+
+.hoursGrid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr));
+ gap: 16px;
+}
+.hoursGrid > :global(.panel) {padding: 22px}
+.hoursGrid > .loggedHours:global(.panel) {color: #2f1664; background: #f8f3ff; border-color: #e0d2f5}
+.hoursIcon {
+ display: grid;
+ place-items: center;
+ width: 43px;
+ height: 43px;
+ border-radius: 11px;
+ margin-bottom: 14px;
+ background: #ece0ff;
+ color: #5b2bb0;
+}
+.hoursGrid h2 {margin: 0 0 8px; font-size: 17px}
+.hoursGrid strong {font-size: clamp(28px, 4vw, 42px); font-variant-numeric: tabular-nums}
+.hoursGrid strong span {font-size: .48em}
+.hoursGrid p {margin: 2px 0 0}
+
+.history {padding: 17px 24px; cursor: pointer; font-weight: 650}
+.history span {margin-left: 6px; color: #674b88}
+.warning {
+ color: #6f2640;
+ background: #fff2f5;
+ border: 1px solid #f2cfd9;
+ border-radius: 10px;
+ padding: 12px 14px;
+}
+
+@container (max-width: 680px) {
+ .directoryTable, .directoryTable tbody {display: block}
+ .directoryTable thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+ }
+ .directoryTable tbody tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name status" "location open" "members open";
+  align-items: center;
+  gap: 7px 12px;
+  padding: 12px;
+  margin-bottom: 9px;
+  border: 1px solid #ded6ec;
+  border-radius: 11px;
+ }
+ .directoryTable tbody tr:last-child {margin-bottom: 0}
+ .directoryTable tbody tr > :is(th, td) {
+  border: 0;
+  width: auto;
+  padding: 0;
+  background: transparent;
+ }
+ .directoryTable tbody tr:hover {border-color: #b79de7; background: #fcfaff}
+ .directoryTable tbody tr:hover > * {background: transparent}
+ .nameCell {grid-area: name}
+ .locationCell {grid-area: location}
+ .statusCell {grid-area: status; justify-self: end}
+ .memberCell {grid-area: members}
+ .actionCell {grid-area: open}
+ .locationCell, .memberCell {margin-left: 3px}
+ .projectIcon {width: 34px; height: 34px}
+}
+
+@media (max-width: 600px) {
+ .surface :global(.panel-header) {flex-wrap: wrap}
+ .teamSearch {padding: 12px 14px 0}
+}
+
+@container project-team (max-width: 739px) {
+ .members {min-width: 0}
+ .members thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+ }
+ .members, .members tbody, .members tr, .members td {display: block}
+ .members tr {padding: 12px 16px; border-bottom: 1px solid #eee8f6}
+ .members tr:last-child {border-bottom: 0}
+ .members td {padding: 5px 0; border: 0; overflow-wrap: anywhere}
+ .members td[data-label] {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 42%) minmax(0, 1fr);
+  column-gap: 5px;
+ }
+ .members td[data-label]::before {content: attr(data-label); color: #504768}
+ .teamActions {margin-top: 6px}
+}

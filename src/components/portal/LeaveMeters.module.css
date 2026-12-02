@@ -1,0 +1,39 @@
+.meters {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,174px),1fr));
+ gap:12px;
+ padding:18px 22px 22px;
+}
+.meter {
+ display:grid;
+ justify-items:center;
+ align-content:start;
+ gap:9px;
+ min-width:0;
+ padding:15px 9px;
+ border:1px solid #eee8f4;
+ border-radius:12px;
+ background:#fbf9fe;
+ text-align:center;
+}
+.meter h3 {color:#21182f;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.gauge {width:min(100%,156px);aspect-ratio:156/86;position:relative;min-width:0}
+.gauge svg {display:block;width:100%;height:100%}
+.gauge path {fill:none;stroke-width:7;stroke-linecap:round}
+.track {stroke:#e7e0ef}
+.pending {stroke:color-mix(in srgb,var(--leave-color) 40%,white)}
+.used {stroke:var(--leave-color)}
+.amount {position:absolute;inset:auto 0 1px;color:#21182f;line-height:1.12;font-variant-numeric:tabular-nums}
+.amount strong {font-size:26px}
+.amount span {font-size:15px}
+.amount small {display:block;margin-top:3px;font-size:11px}
+.availability {display:grid;gap:3px;font-size:13px;color:#241a38}
+.availability small {color:#574b66}
+.empty {padding:20px 23px}
+@media (max-width:520px) {
+ .meters {grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px}
+ .amount strong {font-size:22px}
+}
+@media (max-width:340px) {
+ .meters {grid-template-columns:minmax(0,1fr)}
+}

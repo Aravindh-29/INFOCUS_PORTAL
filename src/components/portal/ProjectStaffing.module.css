@@ -1,0 +1,46 @@
+.back {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ min-height: 36px;
+ margin-bottom: 16px;
+ padding: 6px 11px;
+ border-radius: 9px;
+ background: #f7f1ff;
+ color: #5529a6;
+ font-weight: 650;
+}
+.back:hover {background: #efe3ff}
+
+.surface:global(.panel) {
+ background: #fff;
+ border-color: #e7e1f1;
+ padding: clamp(16px, 2.4vw, 28px);
+}
+
+.peopleFields {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+ align-items: start;
+ gap: 20px;
+}
+
+.assignmentFields {min-width: 0; padding: 0; margin: 0; border: 0}
+.assignmentFields legend {padding: 0; margin-bottom: 8px; color: var(--ink); font-size: 16px; font-weight: 700}
+.assignmentFields {margin-top: 25px}
+.assignmentFields p {margin: 0 0 14px}
+.assignmentDates {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+ gap: 12px 16px;
+}
+.assignmentDates :global(.field),.assignmentDates [data-date-picker] {margin: 0}
+.formActions {
+ display: flex;
+ justify-content: flex-end;
+ flex-wrap: wrap;
+ gap: 9px;
+ margin-top: 23px;
+ padding-top: 16px;
+ border-top: 1px solid #ece4f5;
+}

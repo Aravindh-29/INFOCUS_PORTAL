@@ -1,0 +1,69 @@
+.portal-data-table {
+ border-collapse: separate;
+ border-spacing: 0 8px;
+ padding-inline: 14px;
+ text-align: left;
+}
+
+table.portal-data-table thead th {
+ border: 0;
+ padding: 8px 13px 4px;
+ background: transparent;
+ color: #514466;
+ font-size: 12px;
+ font-weight: 700;
+}
+
+table.portal-data-table tbody :is(th, td) {
+ border: solid #e0d8ee;
+ border-width: 1px 0;
+ padding: 12px 13px;
+ background: #fff;
+ color: #292135;
+ line-height: 1.4;
+}
+table.portal-data-table tbody tr > :first-child {
+ border-left-width: 1px;
+ border-radius: 9px 0 0 9px;
+}
+table.portal-data-table tbody tr > :last-child {
+ border-right-width: 1px;
+ border-radius: 0 9px 9px 0;
+}
+table.portal-data-table tbody tr:hover > *,
+table.portal-data-table tbody tr:focus-within > * {
+ border-color: #bfa9e6;
+ background: #fbf8ff;
+}
+table.portal-data-table tbody td strong {font-size: 14px}
+table.portal-data-table tbody td small {font-size: 12px; color: #5c506e}
+table.portal-data-table tfoot td {border-top: 0; border-bottom: 0}
+
+.panel:has(> table.portal-data-table) {overflow-x: auto}
+
+.portal-list-search {
+ display: flex;
+ align-items: center;
+ gap: 9px;
+ width: min(100%, 320px);
+ padding-inline: 11px;
+ border: 1px solid #d8cce9;
+ border-radius: 9px;
+ color: #674497;
+ background: #fcfaff;
+}
+.portal-list-search:focus-within {border-color: #8b58e5; box-shadow: 0 0 0 3px #8b58e521}
+.portal-list-search svg {flex: none}
+.portal-list-search input,
+.portal-list-search input:focus {
+ width: 100%;
+ padding: 9px 0;
+ border: 0;
+ background: transparent;
+ box-shadow: none;
+}
+
+@media (max-width: 600px) {
+ .panel-header:has(.portal-list-search) {flex-wrap: wrap}
+ .portal-data-table {padding-inline: 8px}
+}

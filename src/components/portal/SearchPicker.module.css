@@ -1,0 +1,169 @@
+.picker {
+ min-width: 0;
+ padding: 0;
+ margin: 0;
+ border: 0;
+}
+.picker legend {
+ padding: 0;
+ margin-bottom: 8px;
+ color: var(--ink);
+ font-size: 16px;
+ font-weight: 700;
+}
+
+.searchField {
+ display: flex;
+ align-items: center;
+ gap: 9px;
+ min-height: 44px;
+ padding-left: 12px;
+ border: 1px solid #d8cce9;
+ border-radius: 10px;
+ color: #674497;
+ background: #fcfaff;
+}
+.searchField:focus-within {border-color: #8b58e5; box-shadow: 0 0 0 3px #8b58e521}
+.searchField > svg {flex: none}
+.searchField > input[type="search"] {
+ flex: 1;
+ min-width: 0;
+ padding: 8px 0;
+ appearance: none;
+ border: 0;
+ border-radius: 0;
+ background: transparent;
+ box-shadow: none;
+}
+.searchField > button {
+ display: grid;
+ place-items: center;
+ align-self: stretch;
+ flex: 0 0 40px;
+ border-radius: 0 9px 9px 0;
+ color: inherit;
+ background: transparent;
+}
+.searchField > button:hover {color: #4f22a3}
+.searchField > button[aria-expanded="true"] svg {transform: rotate(180deg)}
+
+.results {
+ position: fixed;
+ inset: auto;
+ margin: 0;
+ padding: 0;
+ border: 1px solid #e0d7ee;
+ border-radius: 11px;
+ background: #fff;
+ color: var(--ink);
+ box-shadow: 0 10px 32px #28124726;
+ overflow-y: auto;
+}
+.results:popover-open {display: flex; flex-direction: column}
+.resultCount {
+ flex: none;
+ margin: 0;
+ padding: 8px 13px;
+ border-bottom: 1px solid #eee9f4;
+ color: #574a68;
+ font-size: 13px;
+}
+.peopleList {
+ margin: 0;
+ padding: 5px;
+ list-style: none;
+ max-height: min(315px, 45vh);
+ min-height: 0;
+ overflow-y: auto;
+ overscroll-behavior: contain;
+ scrollbar-width: thin;
+ scrollbar-color: #b7a2d6 transparent;
+}
+.personRow {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ width: 100%;
+ min-height: 55px;
+ padding: 7px 9px;
+ border-radius: 7px;
+ background: #fff;
+ color: var(--ink);
+ text-align: left;
+ cursor: pointer;
+}
+.personRow:hover {background: #f8f4ff}
+.personRow:has(input:checked),
+.personRow[aria-pressed="true"] {background: #eee5ff}
+.personRow:focus-within {outline: 2px solid #8b58e5; outline-offset: -2px}
+.personRow input[type="checkbox"] {flex: none; margin: 0; cursor: pointer}
+.avatar {
+ flex: 0 0 35px;
+ height: 35px;
+ display: grid;
+ place-items: center;
+ border-radius: 50%;
+ background: #ede4ff;
+ color: #5e2db1;
+ font-size: 12px;
+ font-weight: 750;
+}
+.identity {flex: 1; min-width: 0; overflow-wrap: anywhere}
+.identity strong, .identity small {display: block}
+.identity small {color: #5e526f; font-size: 13px}
+.selectedIcon {flex: none; color: #6333b6}
+.empty {margin: 0; padding: 10px 13px 14px}
+.footer {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ flex: none;
+ padding: 9px 11px;
+ border-top: 1px solid #eee9f4;
+ background: #fcfaff;
+}
+.done {
+ background: #6736cc;
+ color: #fff;
+ border-radius: 7px;
+ padding: 5px 10px;
+ font-weight: 650;
+}
+.done:hover {background: #5426b3}
+
+.selection {margin: 9px 0 0; color: #5b4278; font-size: 13px}
+.chips {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ margin: 8px 0 0;
+ padding: 2px;
+ max-height: 102px;
+ overflow: auto;
+ list-style: none;
+}
+.chips button {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ min-height: 28px;
+ padding: 3px 8px;
+ border-radius: 7px;
+ color: #5427a7;
+ background: #f1e9ff;
+ font-size: 13px;
+}
+.chips button:hover {background: #e8dbfd}
+
+
+.compact {flex: 1; min-width: min(100%, 155px)}
+.compact legend {font-size: 14px; margin-bottom: 6px}
+.compact .searchField input::placeholder {color: #443652; opacity: 1}
+:global(.modal) .compact {margin-bottom: 16px}
+:global(.management-filterbar) .compact {align-self: stretch}
+:global(.td-calendar-toolbar) .compact {flex: 0 1 235px}
+@media (max-width: 600px) {
+ :global(.td-calendar-toolbar) .compact {flex: 1 1 100%; width: 100%}
+}

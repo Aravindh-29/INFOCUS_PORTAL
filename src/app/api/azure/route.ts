@@ -1,0 +1,20 @@
+import {endpoint,readBody,requireActor} from '@/server/http';
+import {requireAdmin} from '@/domain/rules';
+import {connection,credentials} from '@/server/entra-settings';
+import {schedule,syncDirectory} from '@/server/entra-sync';
+import {pool} from '@/server/db';
+import {setSsoEnabled} from '@/server/azure-access';
+import {appUrl} from '@/server/auth';
+
+export async function GET(){return endpoint(async()=>{
+ requireAdmin(await requireActor());
+ const config=connection();
+ const last=(await pool.query('SELECT status,processed,message,finished_at FROM sync_runs ORDER BY started_at DESC LIMIT 1')).rows[0];
+ return {ssoEnabled:!!config?.ssoEnabled,nextRun:config?schedule.nextRun:0,syncing:schedule.syncing,tenant:config?.tenant,client:config?.client,redirect:new URL('/auth/callback',appUrl()).href,last};
+})}
+export async function POST(request:Request){return endpoint(async()=>{
+ const actor=await requireActor();requireAdmin(actor);
+ const body=await readBody(request);
+ if(body.action==='sso')return setSsoEnabled(actor,body.enabled);
+ return syncDirectory(body.action==='sync'?undefined:credentials.parse(body));
+})}

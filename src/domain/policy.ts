@@ -1,0 +1,4 @@
+export type WorkPolicy={daily_minutes:number;max_daily_minutes:number;max_weekly_minutes:number;timezone:string;work_start:string;work_end:string;working_days:number[];weekend_entry_enabled:boolean;enforce_max_hours:boolean;default_location:string;default_landing_page:string;version:number};
+export const policyWeekdays=(policy:Pick<WorkPolicy,'working_days'>)=>policy.working_days||[1,2,3,4,5];
+export function localToday(timezone='Asia/Singapore'){return new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+export function scheduleLabel(policy:Pick<WorkPolicy,'work_start'|'work_end'>){const format=(v:string)=>{const [h,m]=v.split(':').map(Number);return `${String(h%12||12).padStart(2,'0')}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`};return `${format(policy.work_start||'08:30')} – ${format(policy.work_end||'18:00')}`}

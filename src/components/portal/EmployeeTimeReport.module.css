@@ -1,0 +1,160 @@
+.page {
+ max-width: none;
+ min-width: 0;
+ gap: 20px;
+}
+
+.page :global(.td-heading) {
+ padding-bottom: 4px;
+}
+.page :global(.td-heading h1) {
+ color: #151d32;
+ font-size: clamp(30px, 3.2vw, 42px);
+}
+.page :global(.td-heading p) {
+ color: #394258;
+}
+
+.filters {
+ display: grid;
+ grid-template-columns: minmax(0, 1.15fr) minmax(0, .72fr) minmax(0, 1.35fr);
+ align-items: end;
+ gap: 16px;
+ padding: 20px 24px;
+ border: 1px solid #e1daed;
+ border-radius: 15px;
+ background: #fff;
+ box-shadow: 0 3px 12px #27174908;
+}
+.filters [data-labeled] {margin-bottom: 0}
+.filters legend,
+.filters [data-labeled] > label,
+.periodSelect {
+ color: #262238;
+ font-size: 13px;
+ font-weight: 650;
+}
+.periodSelect {
+ display: grid;
+ gap: 7px;
+ min-width: 0;
+}
+.periodSelect select {
+ min-width: 0;
+ min-height: 44px;
+ font-weight: 400;
+}
+.dateRange {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 10px;
+ min-width: 0;
+}
+.feedback {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ padding: 20px 24px;
+ color: #241c39;
+ background: #fff;
+ border: 1px solid #e1daed;
+ border-radius: 15px;
+}
+.calendarCard {
+ min-width: 0;
+ scroll-margin-top: 12px;
+}
+.calendarBody {
+ padding: 18px 24px 22px;
+}
+.calendarControls {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: space-between;
+ align-items: start;
+ gap: 12px;
+ margin-bottom: 10px;
+}
+.calendarCard :global(.td-calendar-day.leave),
+.page :global(.td-state-label.leave) {
+ background: #ede3ff;
+ border-color: #e1d1fa;
+ color: #47247e;
+}
+.calendarCard :global(.td-calendar-day) {
+ min-width: 0;
+}
+.calendarCard :global(.td-calendar-day span) {
+ max-width: 100%;
+ white-space: normal;
+}
+.calendarCard :global(.td-calendar-day:disabled) {
+ opacity: .55;
+ cursor: default;
+}
+.legend {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 10px 20px;
+ margin-top: 16px;
+ font-size: 13px;
+ color: #394258;
+}
+.legend span {
+ display: inline-flex;
+ align-items: center;
+ gap: 7px;
+}
+.legend i {
+ width: 8px;
+ height: 8px;
+ border-radius: 50%;
+ background: #858093;
+}
+.legend i:global(.filled) {background: #168269}
+.legend i:global(.missing) {background: #b04b65}
+
+.table {
+ min-width: 530px;
+ font-variant-numeric: tabular-nums;
+}
+.table th {
+ background: #f6f2fc;
+ color: #322747;
+ font-size: 13px;
+ letter-spacing: .025em;
+}
+.table td strong {color: #192039}
+.table td small {
+ display: block;
+ margin-top: 5px;
+ color: #454255;
+}
+.projectPill {
+ display: inline-block;
+ width: fit-content;
+ padding: 4px 10px;
+ border-radius: 999px;
+ color: color-mix(in srgb, var(--project-color) 52%, #181129);
+ background: color-mix(in srgb, var(--project-color) 13%, white);
+ font-weight: 650;
+}
+
+@media (max-width: 760px) {
+ .filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+ }
+ .filters > :first-child {grid-column: 1 / -1}
+ .dateRange {grid-column: 1 / -1}
+ .calendarBody {padding: 16px}
+}
+@media (max-width: 420px) {
+ .filters {grid-template-columns: minmax(0, 1fr)}
+ .calendarBody {padding: 12px}
+ .calendarCard :global(.td-card-header) {flex-wrap: wrap}
+ .calendarCard :global(.td-calendar-day) {min-height: 48px; padding-inline: 1px}
+ .calendarCard :global(.td-calendar-day span) {font-size: 9px; line-height: 1.15}
+}
