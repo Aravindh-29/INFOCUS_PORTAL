@@ -6,6 +6,11 @@ Run every npm command inside **INFOCUS COMPANY PORTAL**, where `package.json` an
 
 ## Choose your setup
 
+- [Linux install, update, health check and uninstall scripts](scripts/README.md)
+
+- [Production updates and rollback strategy](docs/DEPLOYMENT_UPDATES.md)
+- [Nightly database backup service (03:00 Singapore, five archives)](dbbackup%20service/README.md)
+
 - [Linux server: Ubuntu 24.04, public IP, Nginx and HTTPS](#linux-server)
 - [Windows: install and run locally](#windows-setup)
 - [Microsoft Entra directory sync and SSO](#directory-sync-and-microsoft-sso)
@@ -188,6 +193,8 @@ Do not run the demo seed scripts on this deployment. Migrations create the table
 
 ### 7. Run the web app and approval worker as services
 
+Ready-to-install unit files and explained installation commands are available in [linux services](linux%20services/README.md). You can copy those files instead of creating them manually below.
+
 Create the web service:
 
 ```bash
@@ -266,6 +273,8 @@ sudo ufw status
 If SSH uses another port, allow that port before enabling UFW. Keep your current SSH session open while checking access.
 
 ### 9. Configure Nginx HTTP routing
+
+A ready-to-install configuration for `portal.infocuscs.com`, with explained installation and HTTPS commands, is available in [nginx](nginx/README.md). Use it for a fresh setup; do not overwrite an existing Certbot-managed HTTPS configuration with the initial HTTP file.
 
 Create this file on the **new server**. Replace the domain and example IP before saving:
 

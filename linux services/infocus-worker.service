@@ -1,0 +1,20 @@
+[Unit]
+Description=INFOCUS leave approval worker
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=infocus
+Group=infocus
+WorkingDirectory=/opt/infocus/portal
+Environment=NODE_ENV=production
+ExecStart=/usr/local/bin/node --env-file=.env.local --experimental-strip-types scripts/approval-worker.ts
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

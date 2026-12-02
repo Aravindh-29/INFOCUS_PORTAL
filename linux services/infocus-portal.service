@@ -1,0 +1,20 @@
+[Unit]
+Description=INFOCUS company portal
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=infocus
+Group=infocus
+WorkingDirectory=/opt/infocus/portal
+Environment=NODE_ENV=production
+ExecStart=/usr/local/bin/node --env-file=.env.local node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3200
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+/var/backups/infocus/backup.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    su infocus infocus
+    create 0600 infocus infocus
+}
