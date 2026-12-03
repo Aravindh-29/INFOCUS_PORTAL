@@ -13,7 +13,7 @@ const sql=`SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', ${literal(user)}, $
 SELECT format('CREATE DATABASE %I OWNER %I', ${literal(name)}, ${literal(user)}) WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname=${literal(name)})
 \\gexec
 `;
-const result=spawnSync('sudo',['-u','postgres','psql','-X','-v','ON_ERROR_STOP=1','-q'],{input:sql,encoding:'utf8'});
+const result=spawnSync('runuser',['-u','postgres','--','psql','-X','-v','ON_ERROR_STOP=1','-q'],{input:sql,encoding:'utf8'});
 if(result.status!==0)throw Error('Database provisioning failed. Check PostgreSQL permissions. SQL containing passwords is not printed.');
 const url=`postgresql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@127.0.0.1:5432/${name}`;
 const db=new pg.Client({connectionString:url,connectionTimeoutMillis:8000});

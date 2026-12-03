@@ -1,6 +1,12 @@
 # Three-step Ubuntu hosting
 
-Run from the cloned portal folder as your normal Ubuntu login. No Nginx or certificate is needed for this temporary IP test. The scripts use the checkout's current path and run the app as the user invoking sudo.
+Run from the cloned portal folder using any Linux login on Ubuntu/Debian. No Nginx or certificate is needed for this temporary IP test. The scripts use the checkout's current path; the username does not need to be `ubuntu`.
+
+- Normal user: run with `bash` or `sudo bash`. The scripts request sudo privileges when needed and run the application as that user.
+- Root login: run with `bash` without sudo. The scripts create a dedicated non-root `infocus` service account automatically.
+- To choose another existing service account, use `sudo INFOCUS_APP_USER=myuser bash hosting/step_1_install_application_frameworks.sh`. Supply the same override for steps 2 and 3 and later reruns.
+
+Installing packages, PostgreSQL and system services requires root or sudo privileges. Keep the checkout under `/opt`, accessible to the chosen service user, rather than inside `/root`. The application itself never runs as root. These scripts still require an Ubuntu/Debian system with apt and systemd; supporting any login does not mean supporting every Linux distribution.
 
 ## 1. Install frameworks
 
