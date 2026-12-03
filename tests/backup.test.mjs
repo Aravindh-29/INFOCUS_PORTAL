@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readdir,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {backup} from '../hosting/dbbackup service/backup.mjs';
+import {backup} from '../hosting/dbbackup_service/backup.mjs';
 
 for (const failure of [null,'pg_dump','pg_restore']) {
   test(`backup ${failure ? failure+' failure preserves previous files' : 'retains five successful archives'}`,async()=>{

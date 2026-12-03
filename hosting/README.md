@@ -5,7 +5,7 @@ Run from the cloned portal folder as your normal Ubuntu login. No Nginx or certi
 ## 1. Install frameworks
 
 ```bash
-sudo bash "hosting/step 1 install application frameworks.sh"
+sudo bash "hosting/step_1_install_application_frameworks.sh"
 nano .env.local
 ```
 
@@ -16,7 +16,7 @@ Fill APP_URL (http://YOUR_PUBLIC_IP:3200), BOOTSTRAP_ADMIN_USERNAME, BOOTSTRAP_A
 ## 2. Install PostgreSQL and apply schema
 
 ```bash
-sudo bash "hosting/step 2 install postgresql and schema.sh"
+sudo bash "hosting/step_2_install_postgresql_and_schema.sh"
 ```
 
 Installs PostgreSQL, creates the dedicated database account and database, writes the encoded DATABASE_URL automatically to .env.local, applies all migrations, verifies tables and creates the initial Admin. A masked database link is printed. No manual copying of the URL is needed.
@@ -26,7 +26,7 @@ Existing database passwords and Admin accounts are preserved. Use the existing d
 ## 3. Build and create services
 
 ```bash
-sudo bash "hosting/step 3 create application services.sh"
+sudo bash "hosting/step_3_create_application_services.sh"
 ```
 
 Builds the app and installs infocus-portal and infocus-worker systemd services. They start after VM reboot and restart after crashes. Port 3200 is for INFOCUS; SERV-IT can continue on 5000.
@@ -43,4 +43,4 @@ sudo journalctl -u infocus-portal -u infocus-worker -n 50 --no-pager
 sudo systemctl restart infocus-portal infocus-worker
 ```
 
-Restart services after .env.local changes. Host or port changes require rerunning step 3. Step 3 stops existing INFOCUS services before rebuilding: if the build fails, correct the error and rerun it. This is a basic installer, not a zero-downtime update workflow. Back up your database before updates/migrations. Existing nginx and dbbackup service examples are optional advanced setup; they are not required for these steps. The old shell deployment scripts in scripts/ were replaced; runtime migration/bootstrap/worker helpers remain required.
+Restart services after .env.local changes. Host or port changes require rerunning step 3. Step 3 stops existing INFOCUS services before rebuilding: if the build fails, correct the error and rerun it. This is a basic installer, not a zero-downtime update workflow. Back up your database before updates/migrations. Existing nginx and dbbackup_service examples are optional advanced setup; they are not required for these steps. The old shell deployment scripts in scripts/ were replaced; runtime migration/bootstrap/worker helpers remain required.
