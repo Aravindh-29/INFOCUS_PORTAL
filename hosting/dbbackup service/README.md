@@ -23,9 +23,9 @@ sudo install -d -o infocus -g infocus -m 700 /var/backups/infocus
 Creates the private backup directory outside the Git checkout.
 
 ```bash
-sudo install -o root -g root -m 644 '/opt/infocus/portal/dbbackup service/infocus-dbbackup.service' /etc/systemd/system/infocus-dbbackup.service
-sudo install -o root -g root -m 644 '/opt/infocus/portal/dbbackup service/infocus-dbbackup.timer' /etc/systemd/system/infocus-dbbackup.timer
-sudo install -o root -g root -m 644 '/opt/infocus/portal/dbbackup service/infocus-dbbackup.logrotate' /etc/logrotate.d/infocus-dbbackup
+sudo install -o root -g root -m 644 '/opt/infocus/portal/hosting/dbbackup service/infocus-dbbackup.service' /etc/systemd/system/infocus-dbbackup.service
+sudo install -o root -g root -m 644 '/opt/infocus/portal/hosting/dbbackup service/infocus-dbbackup.timer' /etc/systemd/system/infocus-dbbackup.timer
+sudo install -o root -g root -m 644 '/opt/infocus/portal/hosting/dbbackup service/infocus-dbbackup.logrotate' /etc/logrotate.d/infocus-dbbackup
 ```
 
 Copies the service, schedule, and log rotation settings. No database passwords are embedded in these files; the script reads the application's private environment file. Log rotation keeps up to 14 rotated logs separately from the five database archives.

@@ -12,8 +12,8 @@ Run the following as the sudo-enabled `ubuntu` account. If currently in the `inf
 ## Install the service files
 
 ```bash
-sudo install -o root -g root -m 644 '/opt/infocus/portal/linux services/infocus-portal.service' /etc/systemd/system/infocus-portal.service
-sudo install -o root -g root -m 644 '/opt/infocus/portal/linux services/infocus-worker.service' /etc/systemd/system/infocus-worker.service
+sudo install -o root -g root -m 644 '/opt/infocus/portal/hosting/linux services/infocus-portal.service' /etc/systemd/system/infocus-portal.service
+sudo install -o root -g root -m 644 '/opt/infocus/portal/hosting/linux services/infocus-worker.service' /etc/systemd/system/infocus-worker.service
 ```
 
 Copies both files into systemd's configuration directory with root ownership and read permissions. Quotes are required because `linux services` contains a space. These commands replace existing units with the same names; they do not affect other applications.

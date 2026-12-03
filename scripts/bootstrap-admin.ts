@@ -15,12 +15,12 @@ try {
    console.log('Setup Admin already exists. Password, status and roles were preserved.');return;
   }
   const password=process.env.BOOTSTRAP_ADMIN_PASSWORD;
-  if(!password||password.length<8||password.length>200)throw Error('Set BOOTSTRAP_ADMIN_PASSWORD to a password of 8–200 characters for initial setup.');
+  if(!password||password.startsWith('REPLACE_')||password.length<8||password.length>200)throw Error('Set BOOTSTRAP_ADMIN_PASSWORD to a password of 8–200 characters for initial setup.');
   const id=randomUUID();
   await client.query(`INSERT INTO employees(id,tenant_id,entra_object_id,display_name,email,auth_source,roles,employment_status,access_verified_at)
    VALUES($1,$2,$3,'Admin',$4,'local',ARRAY['Admin'],'Active',now())`,[id,'00000000-0000-0000-0000-000000000001',randomUUID(),setupAdminEmail]);
   await client.query('INSERT INTO local_credentials(employee_id,login_email,password_hash) VALUES($1,$2,$3)',[id,setupAdminEmail,await hashPassword(password)]);
   await audit(client,id,'SetupAdminCreated','employee',id,{method:'deployment'});
-  console.log('Created setup Admin. Username: Admin. Password stored as a salted hash.');
+  console.log('Created setup Admin. Username: '+(process.env.BOOTSTRAP_ADMIN_USERNAME||'admin')+'. Password stored as a salted hash.');
  });
 } finally {await pool.end();}

@@ -8,7 +8,7 @@ import {AppError,recognisedRoles,type Actor} from '../domain/rules.ts';
 export const cookieName='infocus_session';
 export const digest=(value:string)=>createHash('sha256').update(value).digest('hex');
 export const appUrl=()=>new URL(process.env.APP_URL||'http://localhost:3200');
-export const localEnabled=()=>localLoginAllowed(process.env.AUTH_MODE,appUrl(),!!connection()?.ssoEnabled);
+export const localEnabled=()=>localLoginAllowed(process.env.AUTH_MODE,appUrl(),!!connection()?.ssoEnabled,process.env.ALLOW_INSECURE_HTTP_LOGIN==='true');
 export const entraConfigured=()=>!!connection();
 export async function currentActor():Promise<Actor|null>{
  const token=(await cookies()).get(cookieName)?.value;if(!token||token.length>200)return null;

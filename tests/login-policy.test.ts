@@ -18,3 +18,18 @@ test('bootstrap login is restricted to the setup Admin',()=>{
  assert.equal(localAccountAllowed('bootstrap',setupAdminEmail,['Employee']),false);
  assert.equal(localAccountAllowed('bootstrap','someone@example.com',['Admin']),false);
 });
+
+
+test('HTTP testing opt-in does not bypass SSO or enable other modes',()=>{
+ const url=new URL('http://192.0.2.1:3200');
+ assert.equal(localLoginAllowed('bootstrap',url,false,true),true);
+ assert.equal(localLoginAllowed('bootstrap',url,false),false);
+ assert.equal(localLoginAllowed('bootstrap',url,true,true),false);
+ assert.equal(localLoginAllowed('entra',url,false,true),false);
+ assert.equal(localLoginAllowed('local',url,false,true),false);
+});
+test('configured setup username maps to the stable Admin account',()=>{
+ const old=process.env.BOOTSTRAP_ADMIN_USERNAME;
+ try{process.env.BOOTSTRAP_ADMIN_USERNAME='SetupOwner';assert.equal(loginEmail(' setupowner '),setupAdminEmail);}
+ finally{if(old===undefined)delete process.env.BOOTSTRAP_ADMIN_USERNAME;else process.env.BOOTSTRAP_ADMIN_USERNAME=old;}
+});

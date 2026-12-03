@@ -7,7 +7,7 @@ Type=oneshot
 User=infocus
 Group=infocus
 WorkingDirectory=/opt/infocus/portal
-ExecStart=/usr/bin/flock --nonblock /var/backups/infocus/backup.lock /usr/local/bin/node --env-file=/opt/infocus/portal/.env.local "/opt/infocus/portal/dbbackup service/backup.mjs"
+ExecStart=/usr/bin/flock --nonblock /var/backups/infocus/backup.lock /usr/local/bin/node --env-file=/opt/infocus/portal/.env.local "/opt/infocus/portal/hosting/dbbackup service/backup.mjs"
 UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true

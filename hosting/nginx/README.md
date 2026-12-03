@@ -9,7 +9,7 @@ Run these commands on Ubuntu as a sudo-enabled account. The portal service must 
 For a new setup:
 
 ```bash
-sudo install -o root -g root -m 644 /opt/infocus/portal/nginx/infocus-portal.conf /etc/nginx/sites-available/infocus-portal
+sudo install -o root -g root -m 644 /opt/infocus/portal/hosting/nginx/infocus-portal.conf /etc/nginx/sites-available/infocus-portal
 ```
 
 Copies the configuration into Nginx's available sites with root ownership. This replaces that destination file if it exists. Do not run this over a working Certbot-managed HTTPS configuration: this source file is the initial HTTP setup only. Routine application deployments do not require copying it again.

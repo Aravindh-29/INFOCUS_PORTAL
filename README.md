@@ -1,3 +1,7 @@
+# Simplified hosting
+
+For the current three-step Ubuntu installation, use [hosting/README.md](hosting/README.md). Configure `.env.local` once, then run the numbered scripts. Older instructions below may refer to the retired shell installer; use the hosting guide for new deployments.
+
 # INFOCUS Consulting Services — installation and deployment
 
 This is the **Company Portal** application: PSP, timesheets, leave requests, approvals, reports, Azure directory sync and Microsoft SSO.
