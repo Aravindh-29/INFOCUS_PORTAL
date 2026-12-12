@@ -18,3 +18,4 @@ export const dateLabel=(date:string)=>new Date(key(date)+'T12:00:00Z').toLocaleD
 
 
 export function profileRoleLabel(roles:string[]){return roles.map(role=>role==='Approver'?'Manager':role).join(' · ')}
+export function highestRoleLabel(roles:string[]){if(roles.includes('Admin'))return 'Admin';if(roles.includes('HR'))return 'HR';if(roles.includes('Approver')||roles.includes('Manager'))return 'Manager';return roles.includes('Employee')?'Employee':'';}

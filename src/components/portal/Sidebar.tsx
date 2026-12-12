@@ -1,5 +1,5 @@
 'use client';
-import {profileRoleLabel} from './types';
+import {highestRoleLabel} from './types';
 
 import {useCallback,useLayoutEffect,useRef,useState} from 'react';
 import {
@@ -176,7 +176,7 @@ export default function Sidebar({data,leaveCount,requestCount,managementLabel,se
    <div className="portal-sidebar-footer">
     <div className="portal-sidebar-user">
      <span className="portal-sidebar-avatar" aria-hidden="true">{initials}</span>
-     <div className="portal-sidebar-user-info"><strong>{data.actor.display_name}</strong><span>{profileRoleLabel(data.actor.roles)}</span></div>
+     <div className="portal-sidebar-user-info"><strong>{data.actor.display_name}</strong><span>{highestRoleLabel(data.actor.roles)}</span></div>
      <button className="icon-button portal-sidebar-logout" aria-label="Sign out from sidebar" title="Sign out" onClick={signOut}><LogOut size={17}/></button>
     </div>
     <button className="portal-sidebar-collapse" type="button" onClick={toggle} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} aria-controls="portal-sidebar">
