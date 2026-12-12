@@ -1,6 +1,7 @@
 'use client';
 import {highestRoleLabel} from './types';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,useMemo} from 'react';
+import {createLatestLoader} from '../../domain/latest-loader';
 import {useSearchParams} from 'next/navigation';
 import {UsersRound,Clock3,CalendarMinus,CalendarDays,LogOut,Menu,Check,CircleAlert,X,ChevronDown,Settings2,BarChart3,BriefcaseBusiness,ClipboardCheck} from 'lucide-react';
 import type {Workspace} from './types';
@@ -49,9 +50,12 @@ export default function Portal({initial,initialDate}:{initial:Workspace;initialD
  const [openedNotification,setOpenedNotification]=useState<NotificationTarget|null>(null);
  const isAdmin=admin(data.actor),isHR=hr(data.actor),review=canApprove(data.actor);
  const managementLabel=isAdmin?'Administration':isHR?'HR':undefined;
- async function refresh(){const response=await fetch('/api/workspace',{cache:'no-store'});if(response.status===401){window.location.assign('/login');throw new Error('Your session ended. Please sign in again.')}const result=await response.json();if(!response.ok)throw new Error(result.error);setData(result)}
+ const workspaceLoader=useMemo(()=>createLatestLoader(async()=>{const response=await fetch('/api/workspace',{cache:'no-store'});if(response.status===401){window.location.assign('/login');throw new Error('Your session ended. Please sign in again.')}const result=await response.json();if(!response.ok)throw new Error(result.error);return result as Workspace},setData),[]);
+ const refresh=workspaceLoader.refresh;
+ useEffect(()=>{workspaceLoader.invalidate();setData(initial)},[initial,workspaceLoader]);
+ useEffect(()=>()=>workspaceLoader.invalidate(),[workspaceLoader]);
  async function mutate(url:string,body:unknown,method='POST'){
-  setPending(n=>n+1);
+  workspaceLoader.invalidate();setPending(n=>n+1);
   try{
    const response=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const result=await response.json();
@@ -117,6 +121,15 @@ export default function Portal({initial,initialDate}:{initial:Workspace;initialD
  const section=valid&&requestedSection?requestedSection:isHR?'Workforce':landingPage==='Personal Staffing Page'?'PSP':'myTime';
  const tab=valid&&requestedView?requestedView:isHR?timesheetReportsView:landingPage;
  const current=sections.find(item=>item.name===section)||sections[0];
+ useEffect(()=>{
+  if(tab!=='Users & access'&&tab!=='Employee directory')return;
+  const reload=()=>{if(document.visibilityState==='visible')void refresh().catch(e=>setNotice({text:e instanceof Error?e.message:'Unable to refresh users.',error:true}))};
+  reload();
+  const timer=window.setInterval(reload,15_000);
+  window.addEventListener('focus',reload);
+  document.addEventListener('visibilitychange',reload);
+  return ()=>{window.clearInterval(timer);window.removeEventListener('focus',reload);document.removeEventListener('visibilitychange',reload)};
+ },[section,tab,refresh]);
  useEffect(()=>{main.current?.scrollTo({top:0})},[section,tab]);
  useEffect(()=>{
   function onBack(){setOpenedNotification(null);setMobile(false)}
@@ -164,7 +177,7 @@ export default function Portal({initial,initialDate}:{initial:Workspace;initialD
   </div>
  </header>
  <Sidebar requestCount={requestCount} leaveCount={approvalCount} data={data} managementLabel={managementLabel} sections={sections} section={section} tab={tab} collapsed={collapsed&&!mobile} mobile={mobile} navigate={navigate} toggle={toggleNavigation} close={()=>setMobile(false)} signOut={signOut}/>
- <main className="main" ref={main}>{section==='PSP'?<PSPDetails data={data} mutate={mutate}/>:section==='myTime'?<Time data={data} today={today} tab={tab} mutate={mutate} go={(t,details)=>navigate('myTime',t,details)}/>:section==='Administration'?(tab==='Azure integration'?<AzureIntegration/>:tab==='Configuration'?<Configuration data={data} mutate={mutate} initialTab={retiredAllowanceView?'leave':undefined}/>:tab==='Users & access'?<PeopleManagement data={data} mutate={mutate} admin/>:<AuditLog/>):section==='Workforce'?(tab===timesheetReportsView||tab==='Leave reports'?<Reports key={tab} data={data} kind={tab==='Leave reports'?'leave':'time'}/>:tab==='Employee directory'?<PeopleManagement data={data} mutate={mutate}/>:<ProjectPortfolio data={data} mutate={mutate}/>):<><LeaveManagement data={data} tab={tab} mutate={mutate} requestedLeave={openedNotification?.type==='leave'?openedNotification.leave:undefined}/></>}<footer className="page-footer"><span>INFOCUS · PEOPLE & PROJECTS</span><span>{current.subtitle} · {data.policy.timezone}</span></footer></main>
+ <main className="main" ref={main}>{section==='PSP'?<PSPDetails data={data} mutate={mutate}/>:section==='myTime'?<Time data={data} today={today} tab={tab} mutate={mutate} go={(t,details)=>navigate('myTime',t,details)}/>:section==='Administration'?(tab==='Azure integration'?<AzureIntegration/>:tab==='Configuration'?<Configuration data={data} mutate={mutate} initialTab={retiredAllowanceView?'leave':undefined}/>:tab==='Users & access'?<PeopleManagement data={data} mutate={mutate} refresh={refresh} admin/>:<AuditLog/>):section==='Workforce'?(tab===timesheetReportsView||tab==='Leave reports'?<Reports key={tab} data={data} kind={tab==='Leave reports'?'leave':'time'}/>:tab==='Employee directory'?<PeopleManagement data={data} mutate={mutate} refresh={refresh}/>:<ProjectPortfolio data={data} mutate={mutate}/>):<><LeaveManagement data={data} tab={tab} mutate={mutate} requestedLeave={openedNotification?.type==='leave'?openedNotification.leave:undefined}/></>}<footer className="page-footer"><span>INFOCUS · PEOPLE & PROJECTS</span><span>{current.subtitle} · {data.policy.timezone}</span></footer></main>
  {openedNotification?.type==='retired'&&<Modal title={openedNotification.title} close={()=>setOpenedNotification(null)}><p>{openedNotification.message}</p></Modal>}
  {notice&&<div className={noticeStyles.notice+(notice.error?' '+noticeStyles.error:'')}>
   <span className={noticeStyles.icon} aria-hidden="true">{notice.error?<CircleAlert size={21}/>:<Check size={22} strokeWidth={2.6}/>}</span>

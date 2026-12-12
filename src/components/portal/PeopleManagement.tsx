@@ -19,7 +19,7 @@ const editableFields=[
  ['workArrangement','Work arrangement','work_arrangement'],
 ] as const;
 
-export default function PeopleManagement({data,mutate,admin=false}:{data:Workspace;mutate:Mutate;admin?:boolean}){
+export default function PeopleManagement({data,mutate,refresh,admin=false}:{data:Workspace;mutate:Mutate;refresh:()=>Promise<void>;admin?:boolean}){
  const search=useSearchParams();
  const filters=readDirectoryFilters(search.get('people'));
  const profile=admin?undefined:data.people.find(person=>person.id===search.get('employee'));
@@ -29,6 +29,9 @@ export default function PeopleManagement({data,mutate,admin=false}:{data:Workspa
  const [password,setPassword]=useState('');
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
+ const [refreshing,setRefreshing]=useState(false);
+ const [refreshError,setRefreshError]=useState('');
+ async function reloadUsers(){setRefreshing(true);setRefreshError('');try{await refresh()}catch(e){setRefreshError(e instanceof Error?e.message:'Unable to refresh users.')}finally{setRefreshing(false)}}
  const root=useRef<HTMLElement>(null);
 
  function viewProfile(employee?:string){
@@ -101,7 +104,8 @@ export default function PeopleManagement({data,mutate,admin=false}:{data:Workspa
  }
 
  return <section className="management-page" ref={root}>
-  {admin?<UsersAccess data={data} filters={filters} update={updateDirectory} onOpen={openPerson} onHierarchy={editRelationships}
+  {refreshError&&<p role="alert" className="form-error">{refreshError}</p>}
+  {admin?<UsersAccess refresh={()=>void reloadUsers()} refreshing={refreshing} data={data} filters={filters} update={updateDirectory} onOpen={openPerson} onHierarchy={editRelationships}
    create={()=>{setCreating(true);setEditing(null);setError('')}}/>:profile?<EmployeeProfile person={profile} data={data} back={()=>viewProfile()}/>:<EmployeeDirectory
    data={data} filters={filters} update={updateDirectory} onOpen={openPerson}/>}
 

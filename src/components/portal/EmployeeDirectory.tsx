@@ -55,7 +55,7 @@ function SummaryCard({label,value,tone,children}:{label:string;value:number;tone
 
 type DirectoryProps={data:Workspace;filters:Filters;update:(changes:DirectoryChanges)=>void;onOpen:(person:Person)=>void};
 
-export function UsersAccess({data,filters,update,onOpen,onHierarchy,create}:DirectoryProps&{onHierarchy:(person:Person)=>void;create:()=>void}){
+export function UsersAccess({data,filters,update,onOpen,onHierarchy,create,refresh,refreshing}:DirectoryProps&{onHierarchy:(person:Person)=>void;create:()=>void;refresh:()=>void;refreshing:boolean}){
  const hierarchy=new Map(data.hierarchy.map(item=>[item.employee_id,item]));
  const departments=[...new Set(data.people.map(person=>person.department).filter(Boolean))].sort(collator.compare);
  const roles=[...new Set(data.people.flatMap(person=>person.roles))].sort(collator.compare);
@@ -73,6 +73,7 @@ export function UsersAccess({data,filters,update,onOpen,onHierarchy,create}:Dire
  return <>
   <header className="page-heading">
    <div><span className="eyebrow">ADMINISTRATION</span><h1>Users &amp; access</h1><p>Manage accounts, roles and approval hierarchies.</p></div>
+   <button type="button" className="secondary" onClick={refresh} disabled={refreshing}>{refreshing?'Refreshing…':'Refresh users'}</button>
    {data.localAuth&&<button type="button" className="primary" onClick={create}><Plus size={17} aria-hidden="true"/>Create local user</button>}
   </header>
   <Panel className={styles.userToolbar}>
