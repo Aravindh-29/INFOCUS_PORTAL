@@ -5,6 +5,7 @@ import {schedule,syncDirectory} from '@/server/entra-sync';
 import {pool} from '@/server/db';
 import {setSsoEnabled} from '@/server/azure-access';
 import {appUrl} from '@/server/auth';
+import {resetTenant,tenantResetPreview} from '@/server/tenant-reset';
 
 export async function GET(){return endpoint(async()=>{
  requireAdmin(await requireActor());
@@ -15,6 +16,8 @@ export async function GET(){return endpoint(async()=>{
 export async function POST(request:Request){return endpoint(async()=>{
  const actor=await requireActor();requireAdmin(actor);
  const body=await readBody(request);
+ if(body.action==='tenantPreview')return tenantResetPreview(actor);
+ if(body.action==='changeTenant')return resetTenant(actor,body);
  if(body.action==='sso')return setSsoEnabled(actor,body.enabled);
  return syncDirectory(body.action==='sync'?undefined:credentials.parse(body));
 })}

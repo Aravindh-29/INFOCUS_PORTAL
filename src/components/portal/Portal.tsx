@@ -172,7 +172,7 @@ export default function Portal({initial,initialDate}:{initial:Workspace;initialD
    <NotificationBell onRequestCount={setRequestCount} onApprovalCount={setApprovalCount} actorId={data.actor.id} timezone={timezone} onOpen={openNotified}/>
    <details className="portal-profile-menu">
     <summary aria-label={'Account menu for '+data.actor.display_name}><span className="avatar">{data.actor.display_name.split(' ').map(s=>s[0]).slice(0,2).join('')}</span><span className="identity"><strong>{data.actor.display_name}</strong><span>{highestRoleLabel(data.actor.roles)}</span></span><ChevronDown size={19}/></summary>
-    <div className="portal-profile-dropdown"><span className="portal-profile-environment"><span className="live-dot"/>{data.localAuth?'Local workspace':'Connected workspace'}</span><button onClick={signOut}><LogOut size={17}/>Sign out</button></div>
+    <div className="portal-profile-dropdown"><span className="portal-profile-environment"><span className="live-dot"/>{data.localAuth?'Local workspace':'Connected workspace'}</span>{data.profile.auth_source==='local'&&<a href="/change-password">Change password</a>}<button onClick={signOut}><LogOut size={17}/>Sign out</button></div>
    </details>
   </div>
  </header>

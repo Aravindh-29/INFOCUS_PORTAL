@@ -10,7 +10,8 @@ Run every npm command inside **INFOCUS COMPANY PORTAL**, where `package.json` an
 
 ## Choose your setup
 
-- [Linux install, update, health check and uninstall scripts](scripts/README.md)
+- [Three-step Linux hosting scripts](hosting/README.md)
+- [Setup Admin, password changes and changing Azure tenancy](docs/ACCOUNT_SETUP.md)
 
 - [Production updates and rollback strategy](docs/DEPLOYMENT_UPDATES.md)
 - [Nightly database backup service (03:00 Singapore, five archives)](dbbackup_service/README.md)
@@ -32,9 +33,9 @@ The Linux instructions assume a **new Ubuntu 24.04 x64 server**, a sudo account,
 | Example public IP | `203.0.113.10` — replace with your actual public IP |
 | Example domain | `infocuscs.com` — use only if its DNS is under your control |
 | Setup username | `Admin` (also accepts `admin@infocus.local`) |
-| Requested initial password | `Admin@123` — enter it at the bootstrap password prompt |
+| Initial password | `Admin@123` when `BOOTSTRAP_ADMIN_PASSWORD` is blank; a change is required at first login |
 
-The password is supplied during setup and stored as a salted hash. It is not automatically hardcoded into every deployment. An existing database retains its existing users and credentials.
+The bootstrap command creates a new setup Admin with `Admin@123` when `BOOTSTRAP_ADMIN_PASSWORD` is blank, or with your configured initial password. Passwords are stored as salted hashes. The default password must be changed before accessing portal data. Existing accounts keep their passwords, roles and status; running bootstrap again does not reset them.
 
 ## Linux server
 
@@ -184,7 +185,7 @@ npm run db:bootstrap
 unset BOOTSTRAP_ADMIN_PASSWORD
 ```
 
-Enter **Admin@123** at the prompt to use the requested initial password. Expected result: `Created setup Admin. Username: Admin.` Rerunning the command preserves the existing password, status, roles and hierarchy. It does not reset an existing account.
+Enter your chosen initial password, or press Enter to use **Admin@123** for a new account. Expected result: `Created setup Admin.` When using the default, the first login requires a new password of at least 12 characters. Rerunning the command preserves the existing password, status, roles and hierarchy. It does not reset an existing account. You can also configure the initial password in `.env.local` and run `npm run db:bootstrap` directly.
 
 Build the application:
 
@@ -396,7 +397,7 @@ Open **https://infocuscs.com/login**:
 | Field | Value |
 | --- | --- |
 | Username | `Admin` |
-| Password | `Admin@123`, if you entered that at the bootstrap prompt |
+| Password | Your configured initial password, or `Admin@123` when left blank; the default requires a change |
 
 Verify the Admin menu opens, then configure company policy and Azure integration. New deployment data is empty apart from database defaults and the setup Admin.
 
@@ -502,7 +503,7 @@ npm.cmd ci
 npm.cmd run db:migrate
 ```
 
-Stop if either command fails. Enter **Admin@123** at this hidden password prompt:
+Stop if either command fails. Enter your chosen initial password at this hidden password prompt, or leave it blank to use **Admin@123** with a required first-login change:
 
 ```powershell
 $setupSecret = Read-Host 'Setup Admin password' -AsSecureString

@@ -24,7 +24,9 @@
     "db:bootstrap": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/bootstrap-admin.ts",
     "test:login-policy": "node --experimental-strip-types --test tests/login-policy.test.ts",
     "test:security": "node --experimental-strip-types --test tests/request-body.test.ts tests/login-policy.test.ts tests/session-policy.test.ts",
-    "test:azure-security": "node --env-file-if-exists=.env.test.local --experimental-strip-types --test tests/azure-security.test.ts"
+    "test:azure-security": "node --env-file-if-exists=.env.test.local --experimental-strip-types --test tests/azure-security.test.ts",
+    "test:mail": "node --experimental-strip-types --test tests/mail-transport.test.ts",
+    "test:mail-db": "node --env-file-if-exists=.env.local --test tests/mailbox-db.test.mjs"
   },
   "dependencies": {
     "exceljs": "4.4.0",
@@ -46,7 +48,9 @@
   },
   "overrides": {
     "exceljs": {
-      "uuid": "11.1.1"
+      "uuid": "11.1.1",
+      "glob": "14.0.6",
+      "unzipper": "0.12.5"
     }
   }
 }

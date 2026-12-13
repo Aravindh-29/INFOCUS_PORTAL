@@ -17,7 +17,7 @@ nano .env.local
 
 Installs Node.js 24, npm, Git, compiler tools, and the locked application libraries. React and Next.js are installed by npm. Creates .env.local only if missing, with owner-only permissions.
 
-Fill APP_URL (http://YOUR_PUBLIC_IP:3200), BOOTSTRAP_ADMIN_USERNAME, BOOTSTRAP_ADMIN_PASSWORD, DB_NAME, DB_USER and DB_PASSWORD in this ONE file. Keep HOST=0.0.0.0 and PORT=3200. If using an existing .env.local, copy the missing variable names from hosting/.env.example. Quote passwords containing # or spaces. Use a separate database and port for each application.
+Fill APP_URL (http://YOUR_PUBLIC_IP:3200), BOOTSTRAP_ADMIN_USERNAME, DB_NAME, DB_USER and DB_PASSWORD in this ONE file. Leave BOOTSTRAP_ADMIN_PASSWORD blank to create a NEW account with the initial password `Admin@123`, or provide your own initial password. The default password requires a change at first login before any application data can be accessed. Keep HOST=0.0.0.0 and PORT=3200. If using an existing .env.local, copy the missing variable names from hosting/.env.example. Quote passwords containing # or spaces. Use a separate database and port for each application.
 
 ## 2. Install PostgreSQL and apply schema
 
@@ -28,6 +28,8 @@ sudo bash "hosting/step_2_install_postgresql_and_schema.sh"
 Installs PostgreSQL, creates the dedicated database account and database, writes the encoded DATABASE_URL automatically to .env.local, applies all migrations, verifies tables and creates the initial Admin. A masked database link is printed. No manual copying of the URL is needed.
 
 Existing database passwords and Admin accounts are preserved. Use the existing database password on reruns. Changing BOOTSTRAP_ADMIN_PASSWORD later does not reset an existing Admin. The username is a configurable login alias for the fixed internal account admin@infocus.local. After creating the Admin you may blank the bootstrap password. Keep the username consistent across restarts. Do not commit .env.local to Git.
+
+To change a local account password later, open the account menu in the portal and choose **Change password**. Enter the current password and a new password of at least 12 characters, then confirm it. Saving signs out all existing sessions; sign in again with the new password. Microsoft account passwords are managed in Microsoft, not in this form. When SSO is enabled, local login remains disabled.
 
 ## 3. Build and create services
 

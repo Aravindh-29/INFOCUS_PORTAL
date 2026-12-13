@@ -1,4 +1,6 @@
 'use client';
+import MailboxIntegration from './MailboxIntegration';
+import ChangeTenant from './ChangeTenant';
 import {useEffect,useState,type FormEvent} from 'react';
 import {RefreshCw} from 'lucide-react';
 import './azure-integration.css';
@@ -10,6 +12,7 @@ export default function AzureIntegration(){
  const [tab,setTab]=useState("sync");
  const [now,setNow]=useState(Date.now);
  const [guideOpen,setGuideOpen]=useState(false);
+ const [changingTenant,setChangingTenant]=useState(false);
  const [pendingSso,setPendingSso]=useState<boolean|null>(null);
  const [status,setStatus]=useState<Status|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  async function refresh(){
@@ -29,6 +32,7 @@ export default function AzureIntegration(){
  const seconds=Math.max(0,Math.ceil(((status?.nextRun||0)-now)/1000));
  const syncing=busy||!!status?.syncing;
  return <section><header className="psp-page-heading"><h1>Azure integration</h1><button type="button" className="secondary" aria-haspopup="dialog" onClick={()=>setGuideOpen(true)}>Guide</button></header>
+ {changingTenant&&<ChangeTenant close={()=>setChangingTenant(false)}/>}
  {guideOpen&&<AzureSetupGuide redirect={status?.redirect} initialTopic={tab==='sso'?'sso':'sync'} close={()=>setGuideOpen(false)}/>}
  {pendingSso!==null&&<Modal title={pendingSso?'Disable password login?':'Enable password login?'} close={()=>setPendingSso(null)}>
   <p>{pendingSso?'Password-based login will be disabled for everyone, including local administrators. Users will sign in with Microsoft. Existing local login sessions will end.':'Password-based login will be enabled for eligible local accounts alongside Microsoft sign-in. Microsoft accounts will continue to use Microsoft sign-in.'}</p>
@@ -37,9 +41,10 @@ export default function AzureIntegration(){
  </Modal>}
  <div className="azure-tabs" aria-label="Azure integration settings">
   <button type="button" aria-pressed={tab==='sync'} onClick={()=>setTab('sync')}>Directory sync</button>
+  <button type="button" aria-pressed={tab==='mailbox'} onClick={()=>setTab('mailbox')}>Mailbox integration</button>
   <button type="button" aria-pressed={tab==='sso'} onClick={()=>setTab('sso')}>Microsoft SSO</button>
  </div>
- {tab==='sso'?<Panel><div className="psp-detail-body"><h2>Microsoft single sign-on</h2>
+ {tab==='mailbox'?<MailboxIntegration/>:tab==='sso'?<Panel><div className="psp-detail-body"><h2>Microsoft single sign-on</h2>
  <p>Employees sign in with their Microsoft organization account. INFOCUS administrators activate users, assign roles and define their hierarchy.</p>
  {status&&<><dl><dt>Directory ID</dt><dd>{status.tenant}</dd><dt>Application ID</dt><dd>{status.client}</dd><dt>Web redirect URI</dt><dd><code>{status.redirect}</code></dd></dl>
  <p>The saved Azure connection supplies the credentials for SSO. Update them in Directory sync.</p>
@@ -52,5 +57,6 @@ export default function AzureIntegration(){
  {status.tenant&&<div className="azure-schedule"><button className="secondary" disabled={syncing} onClick={()=>run({action:'sync'})}><RefreshCw aria-hidden="true" size={17} className={syncing?'azure-spinning':undefined}/>{syncing?'Syncing…':'Sync now'}</button>
  {status.nextRun>0&&<div>Next automatic sync <strong>{new Date(status.nextRun).toLocaleTimeString()}</strong> <span className="azure-countdown" role="timer" aria-label="Time until next automatic sync">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></div>}</div>}
  {status.last&&<p>Last run · {new Date(status.last.finished_at).toLocaleString()} · {status.last.status} · {status.last.status==='Succeeded'?status.last.processed+' members':status.last.message}</p>}</>}
+ <button type="button" className="secondary" disabled={syncing} aria-haspopup="dialog" onClick={()=>setChangingTenant(true)}>Change tenancy</button>
  <p role="status">{message}</p></div></Panel>}</section>
 }

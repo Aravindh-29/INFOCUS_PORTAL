@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 const config: NextConfig = {
   poweredByHeader:false,
+  // ExcelJS is server-only; native loading keeps unzipper's optional S3 adapter lazy.
+  serverExternalPackages:['exceljs'],
   async headers(){return [{source:'/:path*',headers:[
     {key:'X-Content-Type-Options',value:'nosniff'},
     {key:'Referrer-Policy',value:'strict-origin-when-cross-origin'},
