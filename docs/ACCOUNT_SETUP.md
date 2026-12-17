@@ -21,6 +21,20 @@ Use `AUTH_MODE=bootstrap` and HTTPS for the setup login on a public server. Loca
 
 Open the account menu and select **Change password**. Enter the current password, new password and matching confirmation. All sessions for that account are signed out after a successful change. Sign in again with the new password. Microsoft account passwords are managed by your organisation in Microsoft.
 
+## Reset the local setup Admin password in the portal
+
+Sign in with any active INFOCUS Admin account. In **Administration → Users & access**, select **View / Edit** for `admin@infocus.local` and choose **Reset password**. Enter the new password twice and save. Resetting signs out the local setup Admin's sessions and records the administrator who performed the reset in audit history. If you reset your own password, sign in again.
+
+## Recover a forgotten local setup Admin password on Ubuntu
+
+Sign in to the application server with SSH. From the portal directory, run the recovery script as the service account that can read `.env.local`.
+
+```bash
+bash hosting/reset_local_admin_password.sh
+```
+
+Enter and confirm the new password at the hidden prompts. Recovery updates the active local `admin@infocus.local` account, signs out its sessions, clears its password attempt limits, and records the recovery in audit history. The new password takes effect immediately. When Microsoft SSO is enabled, continue signing in through Microsoft.
+
 ## Change Azure tenancy
 
 This is a destructive reset, not an ordinary credential update. For a secret rotation in the same tenant, update the secret in Directory sync instead.

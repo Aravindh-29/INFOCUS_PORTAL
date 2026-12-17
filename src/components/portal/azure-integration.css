@@ -29,3 +29,7 @@
 .azure-secret-field .icon-button {position: absolute; top: 50%; right: 7px; transform: translateY(-50%); width: 32px; height: 32px; padding: 5px; color: var(--accent-deep)}
 .azure-secret-field .icon-button:disabled {cursor: default; opacity: .45}
 .azure-revealed-secret {width: 100%; font-family: ui-monospace, Consolas, monospace}
+.azure-reveal-options > p:first-child {margin: 0 0 1rem}
+.azure-reveal-options form {margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line)}
+.azure-verification-pending {display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .75rem}
+.azure-verification-result {max-width: 32rem; margin: 12vh auto; padding: 1.5rem}

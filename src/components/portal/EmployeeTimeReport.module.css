@@ -76,14 +76,32 @@
  gap: 12px;
  margin-bottom: 10px;
 }
-.calendarCard :global(.td-calendar-day.leave),
-.page :global(.td-state-label.leave) {
- background: #ede3ff;
- border-color: #e1d1fa;
- color: #47247e;
+.calendarCard, .dayStatus {
+ --recorded: #26956a;
+ --missing: #d54b66;
+ --leave: #f308ed;
+ --off: #99a3b4;
 }
-.calendarCard :global(.td-calendar-day) {
- min-width: 0;
+.calendarCard :global(.td-calendar-day), .dayStatus:global(.td-state-label) {
+ background: #dce1e9;
+ border: 1px solid var(--off);
+ color: #303a4b;
+}
+.calendarCard :global(.td-calendar-day) {min-width: 0}
+.calendarCard :global(.td-calendar-day.filled), .dayStatus:global(.td-state-label.filled) {
+ background: #a4e1ba;
+ border-color: var(--recorded);
+ color: #09472f;
+}
+.calendarCard :global(.td-calendar-day.missing), .dayStatus:global(.td-state-label.missing) {
+ background: #ffb6c2;
+ border-color: var(--missing);
+ color: #79172e;
+}
+.calendarCard :global(.td-calendar-day.leave), .dayStatus:global(.td-state-label.leave) {
+ background: #fa96f3;
+ border-color: var(--leave);
+ color: #571052;
 }
 .calendarCard :global(.td-calendar-day span) {
  max-width: 100%;
@@ -110,10 +128,11 @@
  width: 8px;
  height: 8px;
  border-radius: 50%;
- background: #858093;
+ background: var(--off);
 }
-.legend i:global(.filled) {background: #168269}
-.legend i:global(.missing) {background: #b04b65}
+.legend i:global(.filled) {background: var(--recorded)}
+.legend i:global(.missing) {background: var(--missing)}
+.legend i:global(.leave) {background: var(--leave)}
 
 .table {
  min-width: 680px;

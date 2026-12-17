@@ -14,7 +14,7 @@ function MicrosoftLogo(){
  </svg>;
 }
 
-export default function Login({microsoft=false,returnTo='/',sessionEnded=false}:{microsoft?:boolean;returnTo?:string;sessionEnded?:boolean}){
+export default function Login({microsoft=false,returnTo='/',notice}:{microsoft?:boolean;returnTo?:string;notice?:string}){
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
  const [showPassword,setShowPassword]=useState(false);
@@ -59,7 +59,7 @@ export default function Login({microsoft=false,returnTo='/',sessionEnded=false}:
   <section className="login-card panel" aria-labelledby="login-heading">
    <span className="eyebrow">WELCOME TO YOUR WORKSPACE</span>
    <h1 id="login-heading">Good to see you.</h1>
-   <p className={sessionEnded?'login-intro session-ended':'login-intro'}>{sessionEnded?'Your session has ended. Sign in again to return to your page.':'Sign in to access your company portal.'}</p>
+   <p className={notice?'login-intro session-ended':'login-intro'}>{notice||'Sign in to access your company portal.'}</p>
    <form onSubmit={submit} aria-busy={busy}>
     <div className="sign-in-field">
      <label htmlFor="login-email">Username or email</label>

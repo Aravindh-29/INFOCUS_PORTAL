@@ -51,7 +51,9 @@ test('Azure secret reveal requires an active administrator, password confirmatio
   const events=(await db.query("SELECT actor_id,details FROM audit_events WHERE action='AzureClientSecretRevealed' ORDER BY actor_id")).rows;
   assert.equal(events.length,2);
   assert.deepEqual(new Set(events.map(event=>event.actor_id)),new Set([local.id,microsoft.id]));
-  for(const event of events)assert.deepEqual(event.details,{tenant:config.tenant,client:config.client});
+  for(const event of events)assert.deepEqual(event.details,{
+   tenant:config.tenant,client:config.client,method:'local',verifiedBy:event.actor_id===local.id?local.id:setup.id,
+  });
   assert.deepEqual(connection(),config);
  }finally{
   process.chdir(root);

@@ -10,5 +10,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{returnT
  let actor;try{actor=await currentActor();}catch(error){if(error instanceof AppError&&error.status===503)return <AuthUnavailable retry={'/login?'+new URLSearchParams({returnTo})}/>;throw error;}
  if(actor)redirect(returnTo);
  if(!localEnabled())redirect('/auth/sign-in?'+new URLSearchParams({returnTo}));
- return <Login microsoft={entraConfigured()} returnTo={returnTo} sessionEnded={params.reason==='session'}/>;
+ const notice=params.reason==='session'?'Your session has ended. Sign in again to return to your page.'
+  :params.reason==='password-reset'?'Your local Admin password was reset. Sign in with your new password.':undefined;
+ return <Login microsoft={entraConfigured()} returnTo={returnTo} notice={notice}/>;
 }

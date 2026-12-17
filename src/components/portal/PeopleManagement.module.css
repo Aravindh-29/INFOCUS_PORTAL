@@ -62,6 +62,14 @@
 .userForm label:has(input:invalid) > span:first-child,
 .userForm label:has(input[data-profile-detail]:placeholder-shown) > span:first-child {color: #b42336}
 .userForm button:disabled {cursor: default}
+.passwordReset {margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line)}
+.passwordReset form {display: grid; gap: .75rem}
+.passwordReset form h3, .passwordReset form p {margin: 0}
+.passwordReset label[for] {font-size: 12px; font-weight: 600; color: #645074}
+.passwordInput {position: relative}
+.passwordInput input {width: 100%; padding-right: 2.75rem}
+.passwordInput button {position: absolute; top: 50%; right: .35rem; transform: translateY(-50%)}
+.resetSuccess {margin: .5rem 0 0; color: #166344}
 @media (max-width: 480px) {
  .contactEditor {grid-template-columns: minmax(0, 1fr)}
  .contactEditorActions {justify-self: end}

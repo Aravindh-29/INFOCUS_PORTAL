@@ -1,19 +1,30 @@
 import {z} from 'zod';
 import {createHash} from 'node:crypto';
+import type {PoolClient} from 'pg';
 import {pool,transaction,audit} from './db.ts';
 import {connection,storeConnection} from './entra-settings.ts';
 import {AppError,requireAdmin,type Actor} from '../domain/rules.ts';
 import {setupAdminEmail} from './login-policy.ts';
 import {verifyPassword} from './password.ts';
 
-const revealInput=z.object({tenant:z.uuid(),client:z.uuid(),password:z.string().min(1).max(200)});
-// Microsoft administrators confirm with the preserved local setup Admin credential.
+export const revealConnectionInput=z.object({tenant:z.uuid().toLowerCase(),client:z.uuid().toLowerCase()});
+const revealInput=revealConnectionInput.extend({method:z.literal('local').optional(),password:z.string().min(1).max(200)});
+// An Entra administrator can also confirm with the preserved local setup Admin credential.
 const revealCredentialSql=`SELECT e.id,c.password_hash FROM local_credentials c
  JOIN employees e ON e.id=c.employee_id JOIN employees viewer ON viewer.id=$1
  WHERE viewer.employment_status='Active' AND 'Admin'=ANY(viewer.roles)
  AND e.auth_source='local' AND e.employment_status='Active' AND 'Admin'=ANY(e.roles) AND NOT c.must_change_password
  AND (e.id=viewer.id OR (viewer.auth_source='entra' AND lower(e.email)=$2 AND c.login_email=$2))
  ORDER BY (e.id=viewer.id) DESC LIMIT 1`;
+
+export async function readVerifiedClientSecret(db:PoolClient,actor:Actor,target:z.infer<typeof revealConnectionInput>,verification:{method:'local'|'microsoft';verifiedBy:string}){
+ requireAdmin(actor);
+ const config=connection();
+ if(!config)throw new AppError('No Azure connection is saved.',404);
+ if(config.tenant!==target.tenant||config.client!==target.client)throw new AppError('The Azure connection changed. Refresh the page and try again.',409);
+ await audit(db,actor.id,'AzureClientSecretRevealed','configuration','azure',{tenant:target.tenant,client:target.client,...verification});
+ return {secret:config.secret};
+}
 
 export async function revealClientSecret(actor:Actor,input:unknown){
  requireAdmin(actor);
@@ -32,12 +43,9 @@ export async function revealClientSecret(actor:Actor,input:unknown){
   const current=(await client.query(revealCredentialSql+' FOR SHARE OF e,c,viewer',[actor.id,setupAdminEmail])).rows[0];
   if(!current||current.id!==credential.id)throw new AppError('Administrator access changed. Try again.',403);
   if(!await verifyPassword(body.password,current.password_hash))throw new AppError('The Admin password is incorrect.',403);
-  const config=connection();
-  if(!config)throw new AppError('No Azure connection is saved.',404);
-  if(config.tenant!==body.tenant.toLowerCase()||config.client!==body.client.toLowerCase())throw new AppError('The Azure connection changed. Refresh the page and try again.',409);
-  await audit(client,actor.id,'AzureClientSecretRevealed','configuration','azure',{tenant:config.tenant,client:config.client});
+  const result=await readVerifiedClientSecret(client,actor,body,{method:'local',verifiedBy:current.id});
   await client.query('DELETE FROM login_attempts WHERE identifier=$1',[identifier]);
-  return {secret:config.secret};
+  return result;
  });
 }
 

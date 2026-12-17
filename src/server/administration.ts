@@ -4,6 +4,7 @@ import {pool,transaction,audit} from './db.ts';
 import {AppError,requireAdmin,hr,validDate,type Actor} from '../domain/rules.ts';
 import {configuration} from './configuration.ts';
 import {verifyPassword} from './password.ts';
+import {resetSetupAdminPassword} from './password-change.ts';
 import {setWfhApprovers} from './wfh.ts';
 import {clientEmailsSchema} from '../domain/client-contacts.ts';
 const uuid=z.uuid();
@@ -31,7 +32,9 @@ async function approver(client:Client,id:string,...employeeIds:string[]){
  const e=(await client.query("SELECT roles FROM employees WHERE id=$1 AND employment_status='Active'",[id])).rows[0];
  if(!e||!e.roles.some((r:string)=>['Approver','HR','Admin'].includes(r)))throw new AppError('Choose an active employee with approval permission.');
 }
-export async function administration(actor:Actor,input:unknown){const base=z.object({action:z.string()}).parse(input);if(['policy','leaveType','holiday','user','createLocalUser'].includes(base.action))return configuration(actor,input);if(!hr(actor))throw new AppError('HR or Administrator access is required.',403);
+export async function administration(actor:Actor,input:unknown){const base=z.object({action:z.string()}).parse(input);
+ if(base.action==='resetSetupAdminPassword')return resetSetupAdminPassword(actor,input);
+ if(['policy','leaveType','holiday','user','createLocalUser'].includes(base.action))return configuration(actor,input);if(!hr(actor))throw new AppError('HR or Administrator access is required.',403);
  if(['project','updateProject','deleteProject','projectHierarchy','assignment','updateAssignment','removeAssignment','hierarchy'].includes(base.action))requireAdmin(actor);
  const deletion=base.action==='deleteProject'?projectDeletion.parse(input):null;
  if(deletion)await confirmAdminPassword(actor,deletion.password);

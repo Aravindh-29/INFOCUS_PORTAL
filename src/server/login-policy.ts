@@ -1,4 +1,5 @@
-export const setupAdminEmail='admin@infocus.local';
+import {setupAdminEmail} from '../domain/setup-admin.ts';
+export {setupAdminEmail};
 export function loginEmail(value:string){const name=value.trim().toLowerCase();return name===(process.env.BOOTSTRAP_ADMIN_USERNAME||'admin').trim().toLowerCase()?setupAdminEmail:name;}
 export function localLoginAllowed(mode:string|undefined,url:URL,ssoEnabled:boolean,allowHttp=false){
  if(ssoEnabled)return false;

@@ -4,6 +4,7 @@ import {connection,credentials} from '@/server/entra-settings';
 import {schedule,syncDirectory} from '@/server/entra-sync';
 import {pool} from '@/server/db';
 import {revealClientSecret,setSsoEnabled} from '@/server/azure-access';
+import {beginMicrosoftReveal,revealWithMicrosoft} from '@/server/secret-reveal-oidc';
 import {appUrl} from '@/server/auth';
 import {resetTenant,tenantResetPreview} from '@/server/tenant-reset';
 
@@ -19,6 +20,10 @@ export async function POST(request:Request){return endpoint(async()=>{
  if(body.action==='tenantPreview')return tenantResetPreview(actor);
  if(body.action==='changeTenant')return resetTenant(actor,body);
  if(body.action==='sso')return setSsoEnabled(actor,body.enabled);
- if(body.action==='revealSecret')return revealClientSecret(actor,body);
+ if(body.action==='beginMicrosoftReveal')return beginMicrosoftReveal(actor,body);
+ if(body.action==='revealSecret'){
+  if(body.method==='microsoft')return revealWithMicrosoft(actor,body);
+  return revealClientSecret(actor,body);
+ }
  return syncDirectory(body.action==='sync'?undefined:credentials.parse(body));
 })}

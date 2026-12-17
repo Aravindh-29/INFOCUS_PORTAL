@@ -34,6 +34,9 @@
 .psp-additional-manager > div {min-width:0}
 .psp-additional-manager strong {overflow-wrap:anywhere}
 .psp-table-scroll{overflow-x:auto}
+.psp-table-scroll + .psp-table-scroll {
+  margin-block-start: clamp(16px, 3vw, 24px);
+}
 .psp-data-table{width:100%;border-collapse:collapse;text-align:left;min-width:760px}
 .psp-data-table th{background:#f5f6f8;color:#697380;font-size:12px;font-weight:600;padding:13px 16px;border-bottom:1px solid #e7eaf0}
 .psp-data-table td{padding:17px 16px;color:#414c5b;font-size:13px;font-weight:600;border-bottom:1px solid #eceef2;border-top:0}

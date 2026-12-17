@@ -172,7 +172,7 @@ export default function TimeDashboard({data,today,fillTimesheet}:{data:Workspace
       })}
      </div>
      <div className={styles.legend}>
-      <span><i className="filled"/>Hours recorded</span><span><i className="missing"/>No entry</span><span><i/>Day off, leave or upcoming</span>
+      <span><i className="filled"/>Hours recorded</span><span><i className="missing"/>No entry</span><span><i className="leave"/>On leave</span><span><i/>Day off or upcoming</span>
      </div>
     </div>
    </section>
@@ -191,7 +191,7 @@ export default function TimeDashboard({data,today,fillTimesheet}:{data:Workspace
   </>}
   {selectedDay&&<Modal title={dateLabel(selectedDay.date)} close={()=>setDayOpen(false)}>
    <div className="td-dialog">
-    <span className={'td-state-label '+selectedDay.state}>{dayLabels[selectedDay.state]}</span>
+    <span className={styles.dayStatus+' td-state-label '+selectedDay.state}>{dayLabels[selectedDay.state]}</span>
     <h3>{hours(selectedDay.captured)} <span>hours recorded</span></h3>
     {selectedProjects.map(item=><div className="td-dialog-project" key={item.id}><strong>{item.name}</strong><span>{hours(item.hours)} h</span></div>)}
     {selectedDay.date<=today&&<button type="button" className="primary" onClick={()=>fillTimesheet(selectedDay.date)}>Open timesheet <ArrowRight size={16}/></button>}

@@ -10,6 +10,8 @@ import {Field,Modal} from './ui';
 import {EmployeeDirectory,EmployeeProfile,UsersAccess,readDirectoryFilters,type DirectoryChanges} from './EmployeeDirectory';
 import {openPortalView,setPortalOptions} from './location';
 import SearchPicker,{personOption} from './SearchPicker';
+import ResetSetupAdminPassword from './ResetSetupAdminPassword';
+import {setupAdminEmail} from '../../domain/setup-admin';
 import {clientEmailsSchema,MAX_CLIENT_CONTACTS} from '../../domain/client-contacts';
 import styles from './PeopleManagement.module.css';
 
@@ -109,6 +111,7 @@ export default function PeopleManagement({data,mutate,refresh,admin=false}:{data
 
  async function save(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
+  if(busy)return;
   if(!role){setError('Select one application role.');return}
   const form=new FormData(event.currentTarget);
   setBusy(true);
@@ -183,6 +186,9 @@ export default function PeopleManagement({data,mutate,refresh,admin=false}:{data
   </Modal>}
 
   {admin&&(editing||creating)&&<Modal title={creating?'Create local user':'Manage '+editing?.display_name} close={closeForm}>
+   {editing && data.actor.roles.includes('Admin') && editing.auth_source==='local'
+    && editing.roles.includes('Admin') && editing.email?.toLowerCase()===setupAdminEmail &&
+    <ResetSetupAdminPassword key={editing.id} employeeId={editing.id} busy={busy} setBusy={setBusy}/>}
    <form className={styles.userForm} onSubmit={save}>
     {editing&&<Field label="Email address">{editing.email?.trim()?<EmployeeEmail key={editing.id} email={editing.email} full/>:<span className={styles.missing}>Email missing</span>}</Field>}<Field label="Display name *"><input name="displayName" defaultValue={editing?.display_name} required minLength={2} maxLength={150} placeholder="Enter display name"/></Field>
     {creating?<Field label="Email *"><input name="email" type="email" required placeholder="Enter email address"/></Field>:<div className="form-grid">
