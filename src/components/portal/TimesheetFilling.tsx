@@ -33,11 +33,39 @@ export default function TimesheetFilling(p:Props){
  const dayHours=(date:string)=>p.rows.reduce((n,id)=>n+(Number(p.values[id+date])||0),0);
  const sections=['Project','Training','Non-project'] as const;
  const groupHours=(group:string,date:string)=>(group==='Project'?projectRows:INTERNAL_ACTIVITIES.filter(a=>a.group===group).map(a=>'internal:'+a.code)).reduce((n,id)=>n+(Number(p.values[id+date])||0),0);
- const canEditDay=(date:string)=>p.editable&&!p.loading&&!p.saving&&date<=p.today;
- function editDay(date:string){if(!canEditDay(date))return;if(!editingDays[p.week+date]&&!Object.values(expanded).some(Boolean))setExpanded({Project:true,Training:true,'Non-project':true});setEditingDays({...editingDays,[p.week+date]:!editingDays[p.week+date]})}
+ const approvedLeave=p.sheet?.leave.filter(leave=>leave.status==='Approved')??[];
+ const leaveUnitsByDay=new Map(days.map(date=>[date,approvedLeave.reduce((units,leave)=>
+  key(leave.starts_on)<=date&&date<=key(leave.ends_on)?units+(leave.half_day?1:2):units,0)]));
+ const isWorkingDay=(date:string)=>p.data.policy.working_days.includes(new Date(date+'T12:00:00Z').getUTCDay());
+ function dayLock(date:string){
+  if((leaveUnitsByDay.get(date)??0)>=2)return 'Hours are locked for approved full-day leave.';
+  if(date>p.today)return 'Available on '+dateLabel(date);
+  if(!p.data.policy.weekend_entry_enabled&&!isWorkingDay(date))return 'Time entry is disabled for this non-working day.';
+ }
+ const canEditDay=(date:string)=>p.editable&&!p.loading&&!p.saving&&!dayLock(date);
+ function projectLock(id:string,date:string){
+  const assignment=assignments.get(id);
+  if(!assignment)return 'No assignment for this date.';
+  if(date<key(assignment.starts_on))return 'Project assignment starts on '+dateLabel(assignment.starts_on);
+  if(assignment.ends_on&&date>key(assignment.ends_on))return 'Project assignment ended on '+dateLabel(assignment.ends_on);
+  if(assignment.entry_cutoff&&date>=assignment.entry_cutoff&&!p.sheet?.entries.some(entry=>entry.assignment_id===id&&key(entry.work_date)===date))return 'Project assignment is closed for this date.';
+ }
+ function editDay(date:string){
+  if(!canEditDay(date))return;
+  const editing=editingDays[p.week+date];
+  if(!editing){
+   if(!projectRows.some(id=>!projectLock(id,date))){
+    setExpanded(current=>({...current,Training:true,'Non-project':true}));
+   }else if(!Object.values(expanded).some(Boolean)){
+    setExpanded({Project:true,Training:true,'Non-project':true});
+   }
+  }
+  setEditingDays(current=>({...current,[p.week+date]:!editing}));
+ }
  function toggle(group:typeof sections[number]){setExpanded({...expanded,[group]:!expanded[group]})}
  function input(id:string,date:string){const a=assignments.get(id),internal=id.startsWith('internal:'),name=internal?INTERNAL_ACTIVITIES.find(a=>'internal:'+a.code===id)?.name:a?.name||a?.project_name||'Project';
- return <div className="tf-hour-row" key={id}><input type="text" inputMode="decimal" aria-label={`${name} hours ${date}`} value={p.values[id+date]||''} placeholder="0.00" disabled={!canEditDay(date)||!editingDays[p.week+date]||p.sheet?.leave.some(l=>l.status==='Approved'&&!l.half_day&&key(l.starts_on)<=date&&key(l.ends_on)>=date)||(!p.data.policy.weekend_entry_enabled&&!p.data.policy.working_days.includes(new Date(date+'T12:00:00Z').getUTCDay()))||(!internal&&(!a||date<key(a.starts_on)||(!!a.ends_on&&date>key(a.ends_on))||(!!a.entry_cutoff&&date>=a.entry_cutoff&&!p.sheet?.entries.some(entry=>entry.assignment_id===id&&key(entry.work_date)===date))))} onBlur={e=>{const formatted=formatHourInput(e.target.value);if(formatted!==e.target.value)p.setValue(id,date,formatted)}} onChange={e=>{if(!acceptsHourInput(e.target.value))return;if(!p.rows.includes(id))p.setRows([...p.rows,id]);p.setValue(id,date,e.target.value)}}/></div>}
+ const reason=dayLock(date)||(internal?undefined:projectLock(id,date));
+ return <div className="tf-hour-row" key={id} title={reason}><input type="text" inputMode="decimal" aria-label={`${name} hours ${date}`} value={p.values[id+date]||''} placeholder="0.00" disabled={!canEditDay(date)||!editingDays[p.week+date]||!!reason} onBlur={e=>{const formatted=formatHourInput(e.target.value);if(formatted!==e.target.value)p.setValue(id,date,formatted)}} onChange={e=>{if(!acceptsHourInput(e.target.value))return;if(!p.rows.includes(id))p.setRows([...p.rows,id]);p.setValue(id,date,e.target.value)}}/></div>}
  return <section className="tf-page"><header className="tf-page-header"><h1>Timesheet management</h1><div className="tf-week-picker"><button className="icon-button" aria-label="Previous week" onClick={()=>p.shiftWeek(-7)}><ChevronLeft size={19}/></button><strong>{dateLabel(days[0])} – {dateLabel(days[6])}</strong><button className="icon-button" aria-label="Next week" onClick={()=>p.shiftWeek(7)}><ChevronRight size={19}/></button><DatePicker label="Choose timesheet week" today={p.today} value={p.week} required onChange={p.changeWeek}/></div></header>
  {p.error&&<p className="tf-error" role="alert">{p.error} <button onClick={p.reload}>Reload week</button></p>}
  {p.loading&&<p role="status" className="tf-message">Loading your week…</p>}
@@ -62,9 +90,30 @@ export default function TimesheetFilling(p:Props){
   </div>}
  </div>)}
  <div className="tf-edit-spacer" aria-hidden="true"/><div className="tf-total-row">Total efforts</div></aside>
- {days.map(date=>{const future=date>p.today,total=dayHours(date),holiday=p.sheet?.holidays.find(h=>key(h.day)===date),leave=p.sheet?.leave.filter(l=>l.status==='Approved'&&key(l.starts_on)<=date&&key(l.ends_on)>=date)||[],expected=!p.data.policy.working_days.includes(new Date(date+'T12:00:00Z').getUTCDay())||holiday?0:Math.max(0,p.data.policy.daily_minutes/60-leave.reduce((n,l)=>n+(l.half_day?.5:1)*p.data.policy.daily_minutes/60,0)),state=future?'off':total>0?'filled':expected===0?'off':'missing',status=future?'Upcoming':state==='filled'?'Filled':holiday?holiday.name:leave.some(l=>!l.half_day)?'Approved leave':!p.data.policy.working_days.includes(new Date(date+'T12:00:00Z').getUTCDay())?'No effort entered':'Not filled';return <article className={'tf-day tf-white-card '+state+(future?' tf-future':'')+(date===p.selectedDate?' tf-selected':'')} key={date} aria-label={dateLabel(date)+' — '+status}><header className="tf-day-head"><div className="tf-day-intro"><strong>{new Date(date+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})}</strong><span>{dateLabel(date)}</span><small>{!p.data.policy.working_days.includes(new Date(date+'T12:00:00Z').getUTCDay())?(p.data.policy.weekend_entry_enabled?"Optional effort":"Non-working day"):holiday?holiday.name:leave.some(l=>!l.half_day)?"Approved leave":scheduleLabel(p.data.policy)}</small></div><div className="tf-day-total"><strong>{total.toFixed(2)}</strong><span>{status}</span></div><div className="tf-day-location"><select aria-label={'Work location '+date} disabled={!canEditDay(date)||!editingDays[p.week+date]} value={p.locations[date]||p.data.policy.default_location} onChange={e=>p.setLocation(date,e.target.value)}>{['Office','Home','Client office'].map(l=><option key={l}>{l}</option>)}</select></div></header>
- {sections.map(group=><div key={group}><div className={'tf-day-group'+(expanded[group]?' expanded':'')} aria-label={`${group} total ${date}`}><span>{groupHours(group,date).toFixed(2)}</span></div>{expanded[group]&&<>{group==='Project'?(projectRows.length?projectRows.map(id=>input(id,date)):<div className="tf-hour-row tf-no-project">—</div>):INTERNAL_ACTIVITIES.filter(a=>a.group===group).map(a=>input('internal:'+a.code,date))}</>}</div>)}<div className="tf-day-edit"><button type="button" aria-label={(editingDays[p.week+date]?"Done editing ":"Edit effort ")+date} aria-pressed={!!editingDays[p.week+date]} disabled={!canEditDay(date)} title={future?'Available on '+dateLabel(date):undefined} onClick={()=>editDay(date)}>{editingDays[p.week+date]?"Done":"Edit effort"}</button></div><footer className="tf-total-row"><strong>{total.toFixed(2)}</strong></footer></article>})}</div></div>
- <footer className="tf-footer"><div className="tf-legend"><span><i className="filled"/>Efforts filled</span><span><i className="missing"/>Efforts incomplete</span><span><i className="off"/>Optional / leave / holiday</span></div><div className="tf-save-actions"><span role="status">{p.saving?'Saving…':p.dirty?'Unsaved changes':p.sheet?.sheet.id?'Saved':'Enter decimal hours, up to 24 hours per day'}</span>{p.editable&&<button className="primary" disabled={p.saving||p.loading||!p.dirty} onClick={p.save}><Save size={17}/>Save hours</button>}</div></footer></section>;
+ {days.map(date=>{
+  const future=date>p.today, total=dayHours(date), leaveUnits=leaveUnitsByDay.get(date)??0;
+  const fullLeave=leaveUnits>=2, halfLeave=leaveUnits===1;
+  const holiday=p.sheet?.holidays.find(h=>key(h.day)===date);
+  const workingDay=isWorkingDay(date);
+  const state=future?'off':total>0?'filled':!workingDay||holiday||fullLeave?'off':'missing';
+  const status=fullLeave?'Leave':future?'Upcoming':total>0?'Filled':holiday?.name||(!workingDay?'No effort entered':'Not filled');
+  const schedule=fullLeave?'Approved full-day leave':halfLeave?'Approved half-day leave':!workingDay?(p.data.policy.weekend_entry_enabled?'Optional effort':'Non-working day'):holiday?.name||scheduleLabel(p.data.policy);
+  const editing=!!editingDays[p.week+date]&&canEditDay(date);
+  const lock=dayLock(date);
+  return <article className={'tf-day tf-white-card '+state+(leaveUnits?' tf-leave':'')+(future?' tf-future':'')+(date===p.selectedDate?' tf-selected':'')} key={date} aria-label={dateLabel(date)+' — '+(halfLeave?'Half-day leave · ':'')+status}>
+   <header className="tf-day-head">
+    <div className="tf-day-intro"><strong>{new Date(date+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})}</strong><span>{dateLabel(date)}</span><small>{schedule}</small></div>
+    <div className="tf-day-total"><strong>{total.toFixed(2)}</strong><span>{status}</span></div>
+    <div className="tf-day-location"><select aria-label={'Work location '+date} disabled={!editing} value={p.locations[date]||p.data.policy.default_location} onChange={e=>p.setLocation(date,e.target.value)}>{['Office','Home','Client office'].map(l=><option key={l}>{l}</option>)}</select></div>
+   </header>
+   {sections.map(group=><div key={group}><div className={'tf-day-group'+(expanded[group]?' expanded':'')} aria-label={`${group} total ${date}`}><span>{groupHours(group,date).toFixed(2)}</span></div>{expanded[group]&&<>{group==='Project'?(projectRows.length?projectRows.map(id=>input(id,date)):<div className="tf-hour-row tf-no-project">—</div>):INTERNAL_ACTIVITIES.filter(a=>a.group===group).map(a=>input('internal:'+a.code,date))}</>}</div>)}
+   <div className="tf-day-edit" title={lock}>
+    <button type="button" aria-label={fullLeave?'Approved leave, time entry locked '+date:(editing?'Done editing ':'Edit effort ')+date} aria-pressed={editing} disabled={!canEditDay(date)} onClick={()=>editDay(date)}>{fullLeave?'On leave':editing?'Done':'Edit effort'}</button>
+   </div>
+   <footer className="tf-total-row"><strong>{total.toFixed(2)}</strong></footer>
+  </article>;
+ })}</div></div>
+ <footer className="tf-footer"><div className="tf-legend"><span><i className="filled"/>Efforts filled</span><span><i className="missing"/>Efforts incomplete</span><span><i className="tf-leave"/>Approved leave</span><span><i className="off"/>Optional / holiday</span></div><div className="tf-save-actions"><span role="status">{p.saving?'Saving…':p.dirty?'Unsaved changes':p.sheet?.sheet.id?'Saved':'Enter decimal hours, up to 24 hours per day'}</span>{p.editable&&<button className="primary" disabled={p.saving||p.loading||!p.dirty} onClick={p.save}><Save size={17}/>Save hours</button>}</div></footer></section>;
 }
 
 

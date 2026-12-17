@@ -81,3 +81,9 @@
 .tf-day-edit button:hover{background:#e9dcfc;border-color:#9967d9}
 .tf-day-edit button[aria-pressed=true]{background:#e9dcfc;color:#48178d}
 .tf-future .tf-day-edit button:disabled{background:#f0eff3;color:#615b6a;border-color:#e0dce7;cursor:not-allowed}
+.tf-page{--tf-leave-accent:#f308ed}
+.tf-day.tf-leave{border-top-color:var(--tf-leave-accent);border-bottom-color:var(--tf-leave-accent)}
+.tf-day.tf-leave .tf-day-intro{background:#fff0fe}
+.tf-day.tf-leave .tf-day-intro>strong{background:var(--tf-leave-accent);color:#250523;border-radius:4px;padding:2px 8px}
+.tf-day.tf-leave .tf-day-intro>small{color:#74116e;font-weight:600}
+.tf-legend i.tf-leave{background:var(--tf-leave-accent)}

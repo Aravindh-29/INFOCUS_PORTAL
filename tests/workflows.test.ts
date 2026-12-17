@@ -50,6 +50,35 @@ test('database-backed authorisation, timesheets and leave workflow',async t=>{
   assert.equal((await pool.query('SELECT 1 FROM timesheet_approvals WHERE timesheet_id=$1',[saved.id])).rowCount,0);
   assert.equal((await getTimesheet(employee,dates[0])).entries.reduce((total,entry)=>total+entry.minutes,0),480);
  });
+ await t.test('a Thursday project assignment allows non-project backfill on Wednesday',async()=>{
+  const weekStart='2026-12-07',wednesday='2026-12-09',thursday='2026-12-10';
+  const meeting={assignmentId:null,activityCode:'meetings',minutes:480,workLocation:'Office',activity:'Internal meetings'};
+  const prior=[{...meeting,date:weekStart},{...meeting,date:'2026-12-08'}];
+  await saveTimesheet(other,{weekStart,version:0,entries:prior});
+  const assignment=await administration(admin,{action:'assignment',employeeId:other.id,projectId:p1.id,startsOn:thursday});
+  const before=await getTimesheet(other,weekStart);
+  const week={weekStart,version:before.sheet.version};
+  const projectWork={assignmentId:assignment.id,minutes:480,workLocation:'Office',activity:'Project work'};
+  await assert.rejects(saveTimesheet(other,{...week,entries:[...prior,{...projectWork,date:wednesday}]}),/not assigned to you on that date/);
+  await saveTimesheet(other,{...week,entries:[...prior,{...meeting,date:wednesday,minutes:300},{...meeting,date:wednesday,activityCode:'training',activity:'Learning & training',minutes:180},{...projectWork,date:thursday}]});
+  const after=await getTimesheet(other,weekStart);
+  assert.deepEqual(after.entries.filter(e=>e.work_date<wednesday).map(e=>[e.work_date,e.activity_code,e.minutes]),prior.map(e=>[e.date,e.activityCode,e.minutes]));
+  assert.deepEqual(after.entries.filter(e=>e.work_date===wednesday).map(e=>[e.activity_code,e.assignment_id,e.minutes]).sort(),[['meetings',null,300],['training',null,180]]);
+  assert.equal(after.entries.find(e=>e.work_date===thursday)?.assignment_id,assignment.id);
+ });
+ await t.test('approved full-day leave blocks non-project and project entries',async()=>{
+  const weekStart='2026-11-23',date='2026-11-25';
+  const request=await requestLeave(employee,{leaveTypeId:annual,startsOn:date,endsOn:date,reason:'Day off'});
+  await reviewLeave(hr,{id:request.id,decision:'Approved'});
+  const work={date,minutes:60,workLocation:'Office'};
+  for(const entry of [
+   {...work,assignmentId:null,activityCode:'meetings',activity:'Internal meetings'},
+   {...work,assignmentId:a1.id,activity:'Project work'},
+  ]){
+   await assert.rejects(saveTimesheet(employee,{weekStart,version:0,entries:[entry]}),/approved full-day leave/);
+  }
+  assert.equal((await getTimesheet(employee,weekStart)).entries.length,0);
+ });
  let leaveId='';
  await t.test('pending leave reserves balance and requires the assigned approver',async()=>{const result=await requestLeave(employee,{leaveTypeId:annual,startsOn:'2027-01-04',endsOn:'2027-01-05',reason:'Family visit'});leaveId=result.id;const b=(await balances(employee.id,2027)).find(b=>b.id===annual);assert.equal(b.pending_units,4);assert.equal(b.available_units,6);await assert.rejects(requestLeave(employee,{leaveTypeId:annual,startsOn:'2027-01-04',endsOn:'2027-01-04',reason:'Duplicate'}),{status:409});await assert.rejects(reviewLeave(admin,{id:leaveId,decision:'Approved'}),{status:403});await reviewLeave(hr,{id:leaveId,decision:'Approved'});await assert.rejects(reviewLeave(hr,{id:leaveId,decision:'Approved'}),{status:409});assert.equal((await balances(employee.id,2027)).find(b=>b.id===annual).used_units,4);});
  await t.test('future approved cancellation restores the balance exactly once',async()=>{await cancelLeave(employee,leaveId);assert.equal((await balances(employee.id,2027)).find(b=>b.id===annual).available_units,10);await assert.rejects(cancelLeave(employee,leaveId),{status:409});});
