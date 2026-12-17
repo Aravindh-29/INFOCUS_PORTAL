@@ -28,6 +28,14 @@ The bootstrap command only creates this account when absent. Re-running it prese
 6. Enable Use Microsoft SSO as the login entry point. The local login endpoint now refuses all accounts, the login page uses Microsoft, and existing local sessions are invalidated. Continue with the tested Microsoft administrator. The setup Admin remains in the database but cannot use local login while SSO is enabled. If an authenticated Microsoft administrator deliberately switches SSO off, the configured AUTH_MODE determines whether local login is available again.
 7. The running portal checks the directory every five minutes. Keep the server running for automatic sync. Use Sync now for an immediate check.
 
+## Session lifetime and account checks
+
+`SESSION_HOURS` controls the absolute browser/server session lifetime (default eight hours, allowed one to twelve). Using the portal or signing in on another device does not extend an existing session beyond that limit.
+
+`ACCESS_MAX_AGE_SECONDS` controls background Microsoft account verification (default 900 seconds). It no longer forces the user to sign in every 15 minutes. The server uses the existing `User.Read.All` application permission to check that the account still exists, is enabled and is a directory Member. Portal roles and activation continue to be managed by INFOCUS administrators and are checked on each request. A confirmed deleted/disabled account revokes its sessions. A Microsoft network or permission failure returns a temporary verification error without silently granting access or discarding the session.
+
+When a session actually expires or is revoked, protected API calls return the user to sign-in once. The selected portal page and report filters are restored after sign-in. Failed save/approve requests are never automatically replayed. OIDC return destinations are bound to individual sign-in attempts and restricted to the portal root page; external URLs and authentication/API routes cannot be used as return targets. Apply migration 017 before starting this version.
+
 ## Public deployment
 
 Set APP_URL=https://infocuscs.com and restart the portal. Register https://infocuscs.com/auth/callback as a Web redirect URI. Set DNS and HTTPS reverse proxy routing to the portal server. The callback must match the displayed URI exactly.

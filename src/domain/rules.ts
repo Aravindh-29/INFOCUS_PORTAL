@@ -1,4 +1,5 @@
-export type Role='Employee'|'Approver'|'HR'|'Admin';
+export const applicationRoles=['Employee','Approver','HR','Admin'] as const;
+export type Role=typeof applicationRoles[number];
 export type Actor={id:string;display_name:string;email:string;department:string;job_title:string;location:string;roles:Role[];password_change_required?:boolean};
 export class AppError extends Error{status:number;constructor(message:string,status=400){super(message);this.status=status;}}
 export const admin=(actor:Actor)=>actor.roles.includes('Admin');

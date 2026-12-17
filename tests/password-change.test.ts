@@ -9,10 +9,9 @@ import {bootstrapPassword} from '../src/server/bootstrap-password.ts';
 import type {Actor} from '../src/domain/rules.ts';
 if(schema!=='infocus_portal_test')throw Error('Password tests require the isolated test schema.');
 
-test('bootstrap defaults require a change and configured passwords are preserved',()=>{
- assert.deepEqual(bootstrapPassword(undefined),{password:'Admin@123',mustChange:true});
- assert.deepEqual(bootstrapPassword(''),{password:'Admin@123',mustChange:true});
- assert.deepEqual(bootstrapPassword('Custom-secret-2026'),{password:'Custom-secret-2026',mustChange:false});
+test('new setup accounts require a configured password',()=>{
+ for (const weak of [undefined,'','Admin@123',' '.repeat(12),'x'.repeat(201)]) assert.throws(()=>bootstrapPassword(weak));
+ assert.equal(bootstrapPassword('Custom-secret-2026'),'Custom-secret-2026');
  assert.throws(()=>bootstrapPassword('REPLACE_WITH_PASSWORD'));
 });
 test('self-service password changes validate ownership, revoke sessions and clear the required flag',async t=>{

@@ -19,3 +19,16 @@ test('a timeout after send starts requires manual review, not automatic resend',
  let n=0;const mock=(async()=>{if(++n===1)return Response.json({access_token:'token'});throw Error('timeout')}) as typeof fetch;
  await assert.rejects(sendGraphMail(config,'a@example.com','b@example.com','Test','Body',mock),(e:unknown)=>e instanceof MailError&&e.uncertain&&!e.retryable);
 });
+test('an unreadable token response retries safely before attempting delivery',async()=>{
+ let calls=0;
+ const mock=(async()=>{calls++;return new Response('{')}) as typeof fetch;
+ await assert.rejects(sendGraphMail(config,'a@example.com','b@example.com','Test','Body',mock),
+  (error:unknown)=>error instanceof MailError&&error.retryable&&!error.uncertain);
+ assert.equal(calls,1);
+});
+test('Graph sends rendered HTML without changing the template content',async()=>{
+ let calls=0;let payload:any;
+ const mock=(async(_url:URL|RequestInfo,init?:RequestInit)=>{if(++calls===1)return Response.json({access_token:'token'});payload=JSON.parse(String(init?.body));return new Response(null,{status:202})}) as typeof fetch;
+ await sendGraphMail(config,'sender@example.com','employee@example.com','Leave approved','<p>Duration: 1 day</p>',mock,'HTML');
+ assert.equal(payload.message.body.contentType,'HTML');assert.equal(payload.message.body.content,'<p>Duration: 1 day</p>');
+});

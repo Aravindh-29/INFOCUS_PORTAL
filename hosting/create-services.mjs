@@ -2,11 +2,11 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {parseEnv} from 'node:util';
 import {spawnSync} from 'node:child_process';
 const env=parseEnv(readFileSync('.env.local','utf8'));
-const [mode,user]=process.argv.slice(2), port=Number(env.PORT||3200), host=env.HOST||'0.0.0.0';
+const [mode,user]=process.argv.slice(2), port=Number(env.PORT||3200), host=env.HOST||'127.0.0.1';
 if(!/^[a-z_][a-z0-9_-]*[$]?$/.test(user||'')||user==='root')throw Error('A non-root Linux service user is required.');
 if(!Number.isInteger(port)||port<1024||port>65535||!['0.0.0.0','127.0.0.1'].includes(host))throw Error('Set PORT (1024–65535) and HOST (0.0.0.0 or 127.0.0.1).');
 const url=new URL(env.APP_URL);
-if(!['http:','https:'].includes(url.protocol)||url.hostname.toLowerCase()==='your_public_ip')throw Error('Fill APP_URL with your actual IP or domain.');
+if(!['http:','https:'].includes(url.protocol)||['your_public_ip','portal.example.com'].includes(url.hostname.toLowerCase()))throw Error('Fill APP_URL with your actual IP or domain.');
 if(mode==='validate'){
  const listening=spawnSync('ss',['-H','-ltn',`sport = :${port}`],{encoding:'utf8'});
  const active=spawnSync('systemctl',['is-active','--quiet','infocus-portal']);

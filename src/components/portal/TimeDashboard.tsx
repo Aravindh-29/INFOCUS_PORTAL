@@ -7,7 +7,7 @@ import {liveObservation,monthBounds,rangeDates,utcDate,validKey,type EffortSnaps
 import DatePicker from './DatePicker';
 import {setPortalOptions} from './location';
 import {EffortCharts,EffortMetric,type EffortChartData,type EffortTrend} from './ReportCharts';
-import {identityColor,reportProjectColors} from './report-colors';
+import {employeeChartColors,identityColor} from './report-colors';
 import SearchPicker from './SearchPicker';
 import {dateLabel,type Workspace} from './types';
 import {Empty,Modal} from './ui';
@@ -50,7 +50,7 @@ export default function TimeDashboard({data,today,fillTimesheet}:{data:Workspace
  },[data,attempt]);
 
  const {PROJECTS,observeDay,observeRange}=useMemo(()=>liveObservation(data,snapshot??emptySnapshot,today),[data,snapshot,today]);
- const colors=useMemo(()=>reportProjectColors(data.projects),[data.projects]);
+ const colors=useMemo(()=>employeeChartColors(data.projects),[data.projects]);
  const project=PROJECTS.find(item=>item.id===search.get('effortProject'));
  const projects=project?[project]:PROJECTS;
  const projectOptions=PROJECTS.map(({id,name,company})=>({id,name,detail:company!==name?company:undefined}))
@@ -85,7 +85,7 @@ export default function TimeDashboard({data,today,fillTimesheet}:{data:Workspace
     const bucket=bucketFor(day.date);
     hours.set(bucket,(hours.get(bucket)??0)+day.captured);
    }
-   return {id:item.id,name:item.name,color:colors.get(item.id)??identityColor(item.id),hours:periods.map(date=>hours.get(date)??0)};
+   return {id:item.id,name:item.name,color:colors.trend.get(item.id)??identityColor(item.id),hours:periods.map(date=>hours.get(date)??0)};
   }),
  };
  const chartReport:EffortChartData={
@@ -108,7 +108,7 @@ export default function TimeDashboard({data,today,fillTimesheet}:{data:Workspace
  }
  return <section className={'time-dashboard '+styles.page}>
   <header className="td-heading">
-   <div><span className="eyebrow">myTime / Dashboard</span><h1>My time report</h1><p>Review your recorded hours by project and date.</p></div>
+   <div><h1>My time report</h1><p>Review your recorded hours by project and date.</p></div>
    <button type="button" className="primary" onClick={()=>fillTimesheet(today)}><Clock3 size={18}/>Fill timesheet</button>
   </header>
   <section className={styles.filters} aria-label="My time report filters">
@@ -131,7 +131,7 @@ export default function TimeDashboard({data,today,fillTimesheet}:{data:Workspace
   {error?<div className={styles.feedback} role="alert">{error}<button type="button" className="text-button" onClick={()=>setAttempt(count=>count+1)}>Retry</button></div>:
    !snapshot?<div className={styles.feedback} role="status">Loading your recorded hours…</div>:
    !validRange?<div className={styles.feedback} role="alert">Choose a date range of up to one year.</div>:<>
-   <EffortCharts key={(project?.id??'all')+from+to} report={chartReport} trend={trend} colors={colors} metrics={<>
+   <EffortCharts key={(project?.id??'all')+from+to} report={chartReport} trend={trend} colors={colors.bars} shareColors={colors.share} metrics={<>
     <EffortMetric icon={Clock3} color="#7550d4" label="Recorded hours" value={hours(period.captured)} unit="h" detail={visiblePeriod}/>
     <EffortMetric icon={CalendarCheck} color="#168269" label="Days with hours" value={String(period.filled.length)} detail={projectLabel}/>
     <EffortMetric icon={Rows3} color="#3478bb" label="Time entries" value={String(period.entries)} detail="Saved in the selected period"/>
@@ -179,10 +179,11 @@ export default function TimeDashboard({data,today,fillTimesheet}:{data:Workspace
    <section className="td-card" aria-label="Personal project summary">
     <header className="td-card-header"><div><h2>Project breakdown</h2><p>{visiblePeriod}</p></div></header>
     {grouped.length?<div className="td-table-scroll"><table className={'portal-data-table '+styles.table}>
-     <thead><tr><th scope="col">Project</th><th scope="col">Recorded hours</th><th scope="col">Days with hours</th><th scope="col">Last entry in period</th></tr></thead>
+     <thead><tr><th scope="col">Company</th><th scope="col">Project / activity</th><th scope="col">Recorded hours</th><th scope="col">Days with hours</th><th scope="col">Last entry in period</th></tr></thead>
      <tbody>{grouped.map(({item,totals})=><tr key={item.id}>
-      <td><span className={styles.projectPill} style={{'--project-color':colors.get(item.id)??identityColor(item.id)} as CSSProperties}>{item.name}</span>
-       {item.company!==item.name&&<small>{item.company}</small>}</td>
+      <td>{item.company||'—'}</td>
+      <td><span className={styles.projectPill} style={{'--project-color':colors.bars.get(item.id)??identityColor(item.id)} as CSSProperties}>{item.name}</span>
+       {item.id==='internal'&&<small>Work outside assigned projects</small>}</td>
       <td><strong>{hours(totals.captured)} h</strong></td><td>{totals.filled.length}</td><td>{totals.lastFilled?dateLabel(totals.lastFilled):'—'}</td>
      </tr>)}</tbody>
     </table></div>:<Empty title="No projects to show">Assigned projects and internal activities will appear here.</Empty>}

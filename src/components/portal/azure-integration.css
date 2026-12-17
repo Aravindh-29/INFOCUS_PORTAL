@@ -24,3 +24,8 @@
 .azure-guide-footer {display:flex;flex-wrap:wrap;gap:.6rem;border-top:1px solid #e2d9ef;padding-top:1rem;margin-top:1.5rem}
 
 .azure-confirm-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.azure-secret-field {position: relative; width: 100%}
+.azure-secret-field input {width: 100%; padding-right: 44px}
+.azure-secret-field .icon-button {position: absolute; top: 50%; right: 7px; transform: translateY(-50%); width: 32px; height: 32px; padding: 5px; color: var(--accent-deep)}
+.azure-secret-field .icon-button:disabled {cursor: default; opacity: .45}
+.azure-revealed-secret {width: 100%; font-family: ui-monospace, Consolas, monospace}

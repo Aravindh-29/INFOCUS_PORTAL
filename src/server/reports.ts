@@ -20,7 +20,7 @@ export async function projectMemberHours(actor:Actor,project:string|null,employe
  if(!member)throw new AppError('Employee assignment not found for this project.',404);
  return {loggedMinutes:Number(member.logged)};
 }
-export type ReportRow={id:string;employee_id:string;employee:string;email:string;project_id:string|null;project:string;client:string;work_date:string;minutes:number;activity:string;work_location:string;data_origin:string|null};
+export type ReportRow={id:string;employee_id:string;employee:string;email:string;project_id:string|null;project:string;client:string;work_date:string;minutes:number;activity:string;activity_code:string|null;work_category:'Project work'|'Non-project work';work_location:string;data_origin:string|null};
 export type ReportGroup={id:string;name:string;hours:number;employeeCount:number;projectCount:number};
 export type ReportMember={project_id:string;project:string;client:string;employee_id:string;employee:string;email:string;role:string;roles:string[];hours:number};
 type Tables={entries:ReportRow;employees:ReportGroup;projects:ReportGroup;members:ReportMember};
@@ -29,12 +29,13 @@ export type ReportView=keyof Tables;
 // inlines these CTEs and drops the tables that a particular view does not use.
 const baseSql=`WITH filters AS NOT MATERIALIZED (
  SELECT $1::date AS date_from,$2::date AS date_to,$3::uuid[] AS employees,$4::uuid[] AS projects,
-        $5::uuid AS company,$6::text AS source
+        $5::uuid AS company,$6::text AS source,$7::text AS work_category,$8::text AS activity_code,$9::text AS work_location
 ), effort AS NOT MATERIALIZED (
  SELECT te.id,e.id AS employee_id,e.display_name AS employee,e.email,p.id AS project_id,
-        COALESCE(p.id::text,'internal') AS project_key,COALESCE(p.name,'Internal activities') AS project,
+        COALESCE(p.id::text,'internal') AS project_key,COALESCE(p.name,'Non-project') AS project,
         COALESCE(co.name,CASE WHEN p.id IS NULL THEN 'INFOCUS' ELSE 'No client company' END) AS client,
-        te.work_date,te.minutes,te.activity,te.work_location,e.data_origin
+        te.work_date,te.minutes,te.activity,te.activity_code,te.work_location,e.data_origin,
+        CASE WHEN te.assignment_id IS NULL THEN 'Non-project work' ELSE 'Project work' END AS work_category
  FROM time_entries te JOIN timesheets t ON t.id=te.timesheet_id JOIN employees e ON e.id=t.employee_id
  LEFT JOIN project_assignments pa ON pa.id=te.assignment_id LEFT JOIN projects p ON p.id=pa.project_id
  LEFT JOIN companies co ON co.id=p.company_id
@@ -42,6 +43,9 @@ const baseSql=`WITH filters AS NOT MATERIALIZED (
  WHERE te.work_date BETWEEN f.date_from AND f.date_to AND (f.employees IS NULL OR e.id=ANY(f.employees))
  AND (f.projects IS NULL OR p.id=ANY(f.projects)) AND (f.company IS NULL OR co.id=f.company)
  AND (f.source IS NULL OR e.data_origin=f.source)
+ AND (f.work_category='all' OR (f.work_category='project' AND te.assignment_id IS NOT NULL) OR (f.work_category='non-project' AND te.assignment_id IS NULL))
+ AND (f.activity_code IS NULL OR te.activity_code=f.activity_code)
+ AND (f.work_location IS NULL OR te.work_location=f.work_location)
 ), memberships AS NOT MATERIALIZED (
  SELECT DISTINCT p.id AS project_id,p.name AS project,COALESCE(c.name,'No client company') AS client,
         e.id AS employee_id,e.display_name AS employee,e.email,e.roles,array_to_string(e.roles,', ') AS role
@@ -51,7 +55,10 @@ const baseSql=`WITH filters AS NOT MATERIALIZED (
  OR EXISTS(SELECT 1 FROM time_entries te WHERE te.assignment_id=a.id AND te.work_date BETWEEN f.date_from AND f.date_to))
  AND (f.projects IS NULL OR p.id=ANY(f.projects)) AND (f.company IS NULL OR c.id=f.company)
  AND (f.employees IS NULL OR e.id=ANY(f.employees)) AND (f.source IS NULL OR e.data_origin=f.source)
+ AND f.work_category<>'non-project' AND f.activity_code IS NULL
+ AND (f.work_location IS NULL OR EXISTS(SELECT 1 FROM effort recorded WHERE recorded.project_id=p.id AND recorded.employee_id=e.id))
 )`;
+function effortValues(settings:Settings){return [...settings.values,settings.effortFilters.workCategory,settings.effortFilters.activityCode,settings.effortFilters.workLocation];}
 const totals=`COALESCE(sum(minutes),0)::double precision/60 AS hours,
  count(DISTINCT employee_id)::int AS "employeeCount",count(DISTINCT project_key)::int AS "projectCount"`;
 const viewSql:Record<ReportView,string>={
@@ -78,7 +85,7 @@ function detailQuery(view:ReportView,params:URLSearchParams){
 }
 
 async function overview(client:PoolClient,settings:Settings,{allGroups,includeProjectTrend=false}:{allGroups:boolean;includeProjectTrend?:boolean}){
- const {from,to,source,trendUnit,values}=settings;
+ const {from,to,source,trendUnit}=settings;
  const result=await client.query<ReportGroup&{kind:string;period:string;entries:number}>(baseSql+`,
  dated AS (SELECT effort.*, date_trunc('month',work_date)::date AS month_start,
  date_trunc('${trendUnit}',work_date)::date AS bucket FROM effort),
@@ -92,8 +99,8 @@ async function overview(client:PoolClient,settings:Settings,{allGroups,includePr
   ${includeProjectTrend?', (project_key,project,bucket)':''})
  ), ranked AS (
  SELECT metrics.*,row_number() OVER(PARTITION BY kind ORDER BY hours DESC,name,id) AS recorded_rank FROM metrics)
- SELECT * FROM ranked WHERE kind NOT IN ('employee','project') OR $7::boolean OR recorded_rank<=12
- ORDER BY kind,recorded_rank`,[...values,allGroups]);
+ SELECT * FROM ranked WHERE kind NOT IN ('employee','project') OR $10::boolean OR recorded_rank<=12
+ ORDER BY kind,recorded_rank`,[...effortValues(settings),allGroups]);
  const rows=result.rows,total=rows.find(row=>row.kind==='total')!;
  const top=(kind:string)=>rows.filter(row=>row.kind===kind).map(({id,name,hours,employeeCount,projectCount})=>({id,name,hours,employeeCount,projectCount}));
  const byMonth=rows.filter(row=>row.kind==='month').map(row=>({month:row.period.slice(0,7),hours:row.hours})).sort((a,b)=>a.month.localeCompare(b.month));
@@ -109,7 +116,7 @@ async function overview(client:PoolClient,settings:Settings,{allGroups,includePr
  const trendByProject=[...projectTrend.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
  const summary={hours:total.hours,
   employeeCount:total.employeeCount,projectCount:total.projectCount,entries:total.entries};
- return {from,to,source,summary,byMonth,trend,trendByProject,trendUnit,byEmployee:top('employee'),byProject:top('project')};
+ return {from,to,source,effortFilters:settings.effortFilters,summary,byMonth,trend,trendByProject,trendUnit,byEmployee:top('employee'),byProject:top('project')};
 }
 
 export async function reports(actor:Actor,params:URLSearchParams,options:{paginated?:boolean}={}){
@@ -123,13 +130,13 @@ export async function reports(actor:Actor,params:URLSearchParams,options:{pagina
   let totalRows=stats.summary.entries;
   if(view==='employees')totalRows=stats.summary.employeeCount;
   if(view==='projects')totalRows=stats.summary.projectCount;
-  if(view==='members')totalRows=(await client.query(baseSql+' SELECT count(*)::int AS n FROM memberships',settings.values)).rows[0].n;
+  if(view==='members')totalRows=(await client.query(baseSql+' SELECT count(*)::int AS n FROM memberships',effortValues(settings))).rows[0].n;
   const page=Math.min(requestedPage,Math.max(1,Math.ceil(totalRows/pageSize)));
   const get=async <V extends ReportView>(table:V):Promise<Tables[V][]>=>{
    if(paginated&&view!==table)return [];
    const sql=detailQuery(table,params);
-   const result=paginated?await client.query<Tables[V]>(sql+' LIMIT $7 OFFSET $8',[...settings.values,pageSize,(page-1)*pageSize])
-    :await client.query<Tables[V]>(sql,settings.values);
+   const result=paginated?await client.query<Tables[V]>(sql+' LIMIT $10 OFFSET $11',[...effortValues(settings),pageSize,(page-1)*pageSize])
+    :await client.query<Tables[V]>(sql,effortValues(settings));
    return result.rows;
   };
   const rows=await get('entries'),projectMembers=await get('members');
@@ -142,7 +149,7 @@ type ExportSource={client:PoolClient;report:Awaited<ReturnType<typeof overview>>
 export async function withReportExport<T>(actor:Actor,params:URLSearchParams,write:(source:ExportSource)=>Promise<T>){
  return withSnapshot(actor,params,async(client,settings)=>{
   const report=await overview(client,settings,{allGroups:false});
-  const batches=<V extends ReportView>(view:V)=>reportBatches<Tables[V]>(client,detailQuery(view,params),settings.values);
+  const batches=<V extends ReportView>(view:V)=>reportBatches<Tables[V]>(client,detailQuery(view,params),effortValues(settings));
   return write({client,report,batches});
  });
 }

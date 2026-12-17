@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {boundedSeconds,freshSession} from '../src/server/session-policy.ts';
 
-test('each session expires independently of another sign-in by the same user',()=>{
+test('stale directory verification requires a background check, not cookie renewal',()=>{
  const now=Date.now();
  assert.equal(freshSession(new Date(now-901_000),900,now),false);
  assert.equal(freshSession(new Date(now-1_000),900,now),true);

@@ -1,0 +1,106 @@
+.zone {
+ color: #53647d;
+ font-size: 13px;
+}
+
+.filters, .footer, .pager, .formActions, .loadError {
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 12px;
+}
+.filters {
+ align-items: end;
+ padding: 14px 18px;
+ border-bottom: 1px solid #d8e0ec;
+}
+.filters .search {
+ flex: 1 1 240px;
+ width: auto;
+ min-width: 0;
+ min-height: 44px;
+}
+.field {
+ display: grid;
+ gap: 6px;
+ min-width: 0;
+}
+.field > span {
+ color: #44536a;
+ font-size: 13px;
+ font-weight: 650;
+}
+.filters .field select, .filters [data-date-picker] > button {
+ min-height: 44px;
+}
+.filters [data-date-picker] {
+ flex: 0 1 160px;
+ min-width: 140px;
+ margin-bottom: 0;
+}
+.filters button:disabled, .pager button:disabled, .formActions button:disabled {
+ cursor: default;
+}
+
+.scroll {
+ width: 100%;
+ max-height: clamp(18rem, 62vh, 46rem);
+ overflow: auto;
+ isolation: isolate;
+}
+.scroll:focus-visible {
+ outline: 2px solid #6366c7;
+ outline-offset: -2px;
+}
+.scroll table {
+ width: 100%;
+ min-width: 720px;
+ border-spacing: 0;
+}
+.scroll table thead tr th {
+ position: sticky;
+ top: 0;
+ z-index: 1;
+ background: #dce4f0;
+ color: #23364e;
+ box-shadow: inset 0 -1px #c8d3e4;
+}
+.scroll time {white-space: nowrap}
+.scroll td {overflow-wrap: anywhere}
+.scroll .empty {padding: 28px; text-align: center}
+
+.footer {
+ justify-content: space-between;
+ border-top: 1px solid #d8e0ec;
+ padding: 12px 18px;
+ color: #44536a;
+ font-size: 13px;
+}
+.pager {gap: 9px}
+.pager label {display: inline-flex; align-items: center; gap: 8px}
+.pager button, .pager select {min-height: 36px; padding: 6px 11px}
+.loadError {padding: 12px 18px}
+.policyForm {display: grid; gap: 18px}
+.policyForm p {margin: 0}
+.switchRow {
+ min-height: 44px;
+ padding-block: 6px;
+ border-bottom: 1px solid #d8e0ec;
+ cursor: pointer;
+}
+.switchState {margin-inline-start: auto; font-size: 13px}
+.retentionNote {
+ padding: 12px 14px;
+ border-inline-start: 3px solid #b66915;
+ border-radius: 4px;
+ background: #fff6e9;
+ color: #663d11;
+}
+.formActions {justify-content: end}
+
+@media (max-width: 640px) {
+ .filters, .footer {padding: 12px}
+ .filters .search {flex-basis: 100%}
+ .filters [data-date-picker], .filters .field {flex: 1 1 135px}
+ .pager {gap: 8px}
+}

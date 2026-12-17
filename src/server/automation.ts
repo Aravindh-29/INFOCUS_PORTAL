@@ -34,7 +34,7 @@ export async function runAutoApprovals(){
        [pending.employee_id,pending.start_key,pending.end_key,pending.half_day?policy.daily_minutes/2:0]);
       if(conflicts.rowCount)throw Error('Conflicting saved hours');
       await recordLeaveTaken(client,pending);
-      await client.query("UPDATE leave_requests SET status='Approved',decision_source='Automatic',decision_comment=$2,decided_at=now() WHERE id=$1",
+      await client.query("UPDATE leave_requests SET status='Approved',decision_source='Automatic',decided_by=NULL,decision_comment=$2,decided_at=now() WHERE id=$1",
        [pending.id,rule.approval_wait_hours?'Automatically approved after the configured waiting period.':'Automatically approved by the leave type rule.']);
       await audit(client,null,'LeaveAutoApproved','leave',pending.id,{waitHours:rule.approval_wait_hours});
       processed++;

@@ -1,23 +1,31 @@
 export const mailCases=[
   [
+    "Work from home submitted",
+    "Employee confirmation; approval emails to the assigned Manager and HR Manager; information copies to additional managers"
+  ],
+  [
+    "Work from home approved / rejected / cancelled",
+    "Employee and assigned Manager and HR Manager; information copies to additional managers"
+  ],
+  [
     "Leave submitted",
-    "Employee confirmation; assigned approver action request; assigned HR information"
+    "Employee confirmation; approval emails to the assigned Manager and HR Manager"
   ],
   [
     "Leave approved or rejected",
-    "Employee, assigned approver and assigned HR"
+    "Employee and relevant Manager/HR reviewers; the first Manager or HR decision closes the review"
   ],
   [
     "Automatic leave approval",
-    "Employee, assigned approver and assigned HR"
+    "Employee and relevant Manager/HR reviewers"
   ],
   [
     "Leave cancelled",
-    "Employee, assigned approver and assigned HR"
+    "Employee and relevant Manager/HR reviewers"
   ],
   [
     "Pending leave reassigned",
-    "New approver action request; previous approver and employee update"
+    "Current Manager and HR reviewers receive an action request; previous reviewers, employee and hierarchy receive an update"
   ],
   [
     "Project assignment added / dates changed",

@@ -13,7 +13,7 @@ Administration → Azure integration → Mailbox integration.
 
 ## Deployment
 
-Apply migration 013 and rebuild before restarting both services:
+Apply all pending migrations and rebuild before restarting both services:
 
 ```bash
 npm run db:migrate
@@ -27,11 +27,13 @@ For local development run the portal and `npm run worker` in separate terminals.
 
 | Event | Recipients |
 |---|---|
-| Leave submitted | Employee confirmation; assigned approver action request; assigned HR information |
-| Leave approved or rejected | Employee, assigned approver and assigned HR |
-| Automatic leave approval | Employee, assigned approver and assigned HR |
-| Leave cancelled | Employee, assigned approver and assigned HR |
-| Pending leave reassigned | New approver action request; previous approver and employee update |
+| Leave submitted | Employee confirmation; approval emails to the assigned Manager and HR Manager |
+| Leave approved or rejected | Employee and relevant Manager/HR reviewers |
+| Automatic leave approval | Employee and relevant Manager/HR reviewers |
+| Leave cancelled | Employee and relevant Manager/HR reviewers |
+| Pending leave reassigned | Current Manager/HR action requests; previous reviewers and employee update |
+| WFH submitted | Employee confirmation; approval emails to the assigned Manager and HR Manager; information copies to additional managers |
+| WFH approved, rejected or cancelled | Employee and assigned Manager/HR reviewers; information copies to additional managers |
 | Project assignment added / dates changed | Assigned employee |
 | Project assignment removed | Assigned employee |
 | Project renamed / activated / deactivated / deleted | Employees assigned to that project |
@@ -42,7 +44,9 @@ For local development run the portal and `npm run worker` in separate terminals.
 | Other existing in-app notification | The notification recipient |
 | Test email | Signed-in administrator only |
 
-Emails contain event details and a portal link. Leave reasons and decision comments are not included. A user must sign in to act; emails never grant approval access. The existing hierarchy remains one assigned leave approver plus an HR information copy; this does not introduce a second approval stage. Duplicate HR/approver identities receive only one copy per event. Immediate automatic approval produces a submission receipt and an approval result for the employee.
+Internal emails contain event details and a portal link. Leave/WFH reasons and decision comments are not included. A user must sign in to act; emails never grant approval access. Either assigned Manager or HR Manager can decide a pending leave request; the first decision is final. The same internal hierarchy reviews WFH requests, where the first approval or rejection is final. Duplicate Manager/HR identities receive one copy per event. Immediate automatic leave approval sends the approved outcome instead of a pending receipt/action request.
+
+**Additional managers** receive work from home information copies on submission, approval, rejection and cancellation. Add up to ten addresses in **Users & access → Define hierarchy**. Each address receives a separate email with the employee, dates, duration and status. Use **Configuration → Email templates → Additional manager — work from home update** to edit this email. The **Other notifications** setting controls delivery. Removing an address skips its unsent messages.
 
 ## Reminder definition
 

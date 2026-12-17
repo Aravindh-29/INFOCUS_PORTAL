@@ -10,7 +10,7 @@ import {hashPassword} from '../src/server/password.ts';
 // a server using the real application schema.
 const base=process.env.HTTP_TEST_URL||'http://localhost:3217';
 if(schema!=='infocus_portal_test'||!['localhost','127.0.0.1'].includes(new URL(base).hostname))throw Error('Password HTTP checks require the local test server and isolated test schema.');
-const routes=['/api/workspace','/api/notifications','/api/configuration','/api/azure','/api/mailbox','/api/overview','/api/efforts','/api/reports','/api/reports/export','/api/timesheets?week=2026-11-30'];
+const routes=['/api/workspace','/api/notifications','/api/configuration','/api/audit-history','/api/audit-history/retention','/api/azure','/api/mailbox','/api/overview','/api/efforts','/api/reports','/api/reports/export','/api/timesheets?week=2026-11-30'];
 
 test('default-password login is restricted until password changes, then routes and workbook exports work',async()=>{
  const id=randomUUID(),email=id+'@test.invalid',nextPassword='HTTP-test-'+randomUUID();
@@ -49,7 +49,7 @@ test('default-password login is restricted until password changes, then routes a
    const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(Buffer.from(await response.arrayBuffer()));
    assert.ok(workbook.getWorksheet(kind==='time'?'Effort entries':'Leave requests'));
   }
-  for(const path of ['/api/admin','/api/configuration','/api/azure','/api/mailbox','/api/leaves','/api/timesheets'])assert.equal((await post(path,{},activeCookie,'https://untrusted.invalid')).status,403,path+' CSRF');
+  for(const path of ['/api/admin','/api/configuration','/api/audit-history/retention','/api/azure','/api/mailbox','/api/leaves','/api/timesheets'])assert.equal((await post(path,{},activeCookie,'https://untrusted.invalid')).status,403,path+' CSRF');
   assert.equal((await post('/api/auth/logout',{},activeCookie)).status,200);
   assert.equal((await fetch(base+'/api/workspace',{headers})).status,401);
  }finally{

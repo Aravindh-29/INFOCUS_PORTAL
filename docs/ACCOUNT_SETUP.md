@@ -13,7 +13,7 @@ npm run build
 
 Migrations create the tables. Bootstrap creates the local setup Admin separately. In `.env.local`, `BOOTSTRAP_ADMIN_USERNAME` controls its login alias (default `admin`, case-insensitive). Its internal account remains `admin@infocus.local`.
 
-If `BOOTSTRAP_ADMIN_PASSWORD` is blank, a **new** account gets the initial password `Admin@123`. On first login, the application requires a new password of at least 12 characters before granting portal or API access. You can supply your own initial password instead. Existing passwords, status and roles are never reset by rerunning bootstrap or migrations.
+Set `BOOTSTRAP_ADMIN_PASSWORD` to a unique password of 12–200 characters for a new account. You may clear this variable after creating the account. Existing passwords, status and roles are never reset by rerunning bootstrap or migrations.
 
 Use `AUTH_MODE=bootstrap` and HTTPS for the setup login on a public server. Localhost is supported for local testing. Enabling Microsoft SSO disables local password login, including the setup Admin.
 

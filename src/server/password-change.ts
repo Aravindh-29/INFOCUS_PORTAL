@@ -2,13 +2,11 @@ import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {pool,transaction,audit} from './db.ts';
 import {hashPassword,verifyPassword} from './password.ts';
-import {defaultBootstrapPassword} from './bootstrap-password.ts';
 import {AppError,type Actor} from '../domain/rules.ts';
 
 const inputSchema=z.object({currentPassword:z.string().min(1).max(200),newPassword:z.string().min(12,'Use at least 12 characters for your new password.').max(200),confirmPassword:z.string().max(200)})
  .refine(value=>value.newPassword===value.confirmPassword,'The new passwords do not match.')
- .refine(value=>value.newPassword!==value.currentPassword,'Choose a different password.')
- .refine(value=>value.newPassword!==defaultBootstrapPassword,'Choose a password other than the default password.');
+ .refine(value=>value.newPassword!==value.currentPassword,'Choose a different password.');
 
 export async function changeOwnPassword(actor:Actor,input:unknown){
  const body=inputSchema.parse(input);

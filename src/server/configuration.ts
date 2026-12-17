@@ -1,12 +1,13 @@
 import {z} from 'zod';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {transaction,audit,pool} from './db.ts';
-import {AppError,requireAdmin,validDate,type Actor} from '../domain/rules.ts';
+import {applicationRoles,AppError,requireAdmin,validDate,type Actor} from '../domain/rules.ts';
 import {hashPassword} from './password.ts';
 import {connection} from './entra-settings.ts';
 import {setupAdminEmail} from './login-policy.ts';
 const uuid=z.uuid();
 const time=z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const singleRole=z.array(z.enum(applicationRoles)).length(1,'Select exactly one application role.');
 export async function configuration(actor:Actor,input:unknown){requireAdmin(actor);const {action}=z.object({action:z.string()}).parse(input);
  return transaction(async c=>{
  if(action==='policy'){
@@ -55,7 +56,7 @@ export async function configuration(actor:Actor,input:unknown){requireAdmin(acto
   return {ok:true};
  }
  if(action==='user'){
-  const b=z.object({id:uuid,displayName:z.string().trim().min(2).max(150),employeeNumber:z.string().trim().max(40),department:z.string().trim().max(100),jobTitle:z.string().trim().max(100),location:z.string().trim().max(100),employmentStatus:z.enum(['Active','Inactive']),roles:z.array(z.enum(['Employee','Approver','HR','Admin'])).min(1),joinedOn:z.string().nullable(),employmentType:z.string().max(60),workArrangement:z.string().max(60)}).parse(input);
+  const b=z.object({id:uuid,displayName:z.string().trim().min(2).max(150),employeeNumber:z.string().trim().max(40),department:z.string().trim().max(100),jobTitle:z.string().trim().max(100),location:z.string().trim().max(100),employmentStatus:z.enum(['Active','Inactive']),roles:singleRole,joinedOn:z.string().nullable(),employmentType:z.string().max(60),workArrangement:z.string().max(60)}).parse(input);
   await c.query("SELECT pg_advisory_xact_lock(hashtext('infocus-access-management'))");
   const user=(await c.query('SELECT * FROM employees WHERE id=$1 FOR UPDATE',[b.id])).rows[0];if(!user)throw new AppError('Employee not found.',404);
   const roles=[...new Set(b.roles)];
@@ -75,7 +76,7 @@ export async function configuration(actor:Actor,input:unknown){requireAdmin(acto
  }
  if(action==='createLocalUser'){
   if(process.env.AUTH_MODE!=='local')throw new AppError('Create Entra users in Microsoft Entra ID.',403);
-  const b=z.object({displayName:z.string().trim().min(2).max(150),email:z.email(),roles:z.array(z.enum(['Employee','Approver','HR','Admin'])).min(1)}).parse(input);
+  const b=z.object({displayName:z.string().trim().min(2).max(150),email:z.email(),roles:singleRole}).parse(input);
   const password=randomBytes(18).toString('base64url')+'!7aA',id=randomUUID();
   await c.query("INSERT INTO employees(id,tenant_id,entra_object_id,display_name,email,auth_source,roles) VALUES($1,$2,$3,$4,$5,'local',$6)",[id,'00000000-0000-4000-8000-000000000001',randomUUID(),b.displayName,b.email.toLowerCase(),[...new Set(b.roles)]]);
   await c.query('INSERT INTO local_credentials(employee_id,login_email,password_hash) VALUES($1,$2,$3)',[id,b.email.toLowerCase(),await hashPassword(password)]);await audit(c,actor.id,'LocalUserCreated','employee',id,{email:b.email,roles:b.roles});return {id,password};

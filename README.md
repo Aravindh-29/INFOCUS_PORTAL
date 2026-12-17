@@ -6,7 +6,7 @@ For the current three-step Ubuntu installation, use [hosting/README.md](hosting/
 
 This is the **Company Portal** application: PSP, timesheets, leave requests, approvals, reports, Azure directory sync and Microsoft SSO.
 
-Run every npm command inside **INFOCUS COMPANY PORTAL**, where `package.json` and `package-lock.json` are located. Do not run commands in the parent workspace, static website, or TEMP VIEWS folder. These instructions create a fresh portal database and one setup Admin; they do not import demo users or timesheets.
+Run every npm command inside the **second portal application folder**, where `package.json` and `package-lock.json` are located. Do not run commands in the parent workspace, static website, or TEMP VIEWS folder. These instructions create a fresh portal database and one setup Admin; they do not import demo users or timesheets.
 
 ## Choose your setup
 
@@ -33,9 +33,9 @@ The Linux instructions assume a **new Ubuntu 24.04 x64 server**, a sudo account,
 | Example public IP | `203.0.113.10` — replace with your actual public IP |
 | Example domain | `infocuscs.com` — use only if its DNS is under your control |
 | Setup username | `Admin` (also accepts `admin@infocus.local`) |
-| Initial password | `Admin@123` when `BOOTSTRAP_ADMIN_PASSWORD` is blank; a change is required at first login |
+| Initial password | Value of `BOOTSTRAP_ADMIN_PASSWORD` (12–200 characters) |
 
-The bootstrap command creates a new setup Admin with `Admin@123` when `BOOTSTRAP_ADMIN_PASSWORD` is blank, or with your configured initial password. Passwords are stored as salted hashes. The default password must be changed before accessing portal data. Existing accounts keep their passwords, roles and status; running bootstrap again does not reset them.
+A new setup Admin requires a unique `BOOTSTRAP_ADMIN_PASSWORD` of 12–200 characters. The database stores a salted password hash. Existing accounts keep their passwords, roles and status; running bootstrap again does not reset them.
 
 ## Linux server
 
@@ -97,9 +97,9 @@ If the account already exists, reuse it instead of running `useradd` again.
 On your **Windows computer**, open PowerShell in the actual portal folder and create a source archive:
 
 ```powershell
-Set-Location 'C:\Users\aravi\OneDrive\Desktop\Infocus\INFOCUS_COMPANY_PORTAL\INFOCUS COMPANY PORTAL'
+Set-Location 'C:\Users\aravi\OneDrive\Desktop\Infocus\INFOCUS_COMPANY_PORTAL\INFOCUS_COMPANY_PORTAL_SECOND VIEW'
 $archive = Join-Path $env:TEMP 'infocus-portal-source.tar.gz'
-tar.exe -czf $archive package.json package-lock.json next.config.ts tsconfig.json next-env.d.ts src public scripts database docs .env.example README.md
+tar.exe -czf $archive package.json package-lock.json next.config.ts tsconfig.json next-env.d.ts src public scripts database docs hosting tests .env.example README.md
 if ($LASTEXITCODE -ne 0) { throw 'Source archive failed' }
 scp $archive ubuntu@203.0.113.10:/tmp/infocus-portal-source.tar.gz
 ```
@@ -185,7 +185,7 @@ npm run db:bootstrap
 unset BOOTSTRAP_ADMIN_PASSWORD
 ```
 
-Enter your chosen initial password, or press Enter to use **Admin@123** for a new account. Expected result: `Created setup Admin.` When using the default, the first login requires a new password of at least 12 characters. Rerunning the command preserves the existing password, status, roles and hierarchy. It does not reset an existing account. You can also configure the initial password in `.env.local` and run `npm run db:bootstrap` directly.
+Enter a unique initial password of 12–200 characters to create the setup Admin. Rerunning the command preserves the existing password, status, roles and hierarchy. It does not reset an existing account. You can also configure the initial password in `.env.local` and run `npm run db:bootstrap` directly.
 
 Build the application:
 
@@ -258,7 +258,9 @@ sudo systemctl status infocus-portal infocus-worker --no-pager
 curl -I http://127.0.0.1:3200/login
 ```
 
-Expect both services to be **active (running)**. Before SSO, `/login` normally returns HTTP 200. After SSO, a redirect is expected. The web app runs directory sync every five minutes. The separate worker checks automatic leave approvals every minute. Run one web instance and one worker for this deployment; the saved Azure connection is a server-local file.
+Expect both services to be **active (running)**. Before SSO, `/login` normally returns HTTP 200. After SSO, a redirect is expected. The web app runs directory sync every five minutes. The worker checks automatic leave approvals, queued mail and audit retention every minute. Run one web instance and one worker for this deployment. The saved Azure connection is a server-local file.
+
+Audit history is retained indefinitely by default. In **Audit history → Retention settings**, an administrator can switch automatic cleanup on or off and save the policy. Switching it off pauses deletion and remembers the last saved period. Enabling cleanup or changing the period removes up to 1,000 events older than the configured number of 24-hour days. The worker removes further expired events in batches of up to 1,000 per tick.
 
 ### 8. Point DNS and open the firewall
 
@@ -397,7 +399,7 @@ Open **https://infocuscs.com/login**:
 | Field | Value |
 | --- | --- |
 | Username | `Admin` |
-| Password | Your configured initial password, or `Admin@123` when left blank; the default requires a change |
+| Password | Your configured initial password of 12–200 characters |
 
 Verify the Admin menu opens, then configure company policy and Azure integration. New deployment data is empty apart from database defaults and the setup Admin.
 
@@ -503,7 +505,7 @@ npm.cmd ci
 npm.cmd run db:migrate
 ```
 
-Stop if either command fails. Enter your chosen initial password at this hidden password prompt, or leave it blank to use **Admin@123** with a required first-login change:
+Stop if either command fails. Enter a unique initial password of 12–200 characters at the hidden prompt below.
 
 ```powershell
 $setupSecret = Read-Host 'Setup Admin password' -AsSecureString

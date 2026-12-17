@@ -1,0 +1,11 @@
+.form {display:grid;gap:18px;margin-top:20px;max-width:900px}
+.form textarea {min-height:260px;resize:vertical;line-height:1.65}
+.editorHeader {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.editorHeader p {margin:0}
+.filledExample {background:#fff;cursor:text}
+.actions {display:flex;flex-wrap:wrap;gap:12px}
+.tokens {display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+.tokens code {border:1px solid #ddd3ee;border-radius:5px;padding:5px 8px;color:#563293;background:#f8f5ff}
+.form summary {cursor:pointer;color:#563293;font-weight:600}
+.preview {margin-top:25px}
+.preview iframe {display:block;width:100%;max-width:900px;min-height:650px;border:1px solid #ded7e8;border-radius:12px;background:#fff}

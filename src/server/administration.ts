@@ -4,6 +4,8 @@ import {pool,transaction,audit} from './db.ts';
 import {AppError,requireAdmin,hr,validDate,type Actor} from '../domain/rules.ts';
 import {configuration} from './configuration.ts';
 import {verifyPassword} from './password.ts';
+import {setWfhApprovers} from './wfh.ts';
+import {clientEmailsSchema} from '../domain/client-contacts.ts';
 const uuid=z.uuid();
 type Client=Parameters<Parameters<typeof transaction>[0]>[0];
 const projectDeletion=z.object({id:uuid,confirmationName:z.string().trim().min(1).max(150),password:z.string().min(1).max(200)});
@@ -136,14 +138,25 @@ export async function administration(actor:Actor,input:unknown){const base=z.obj
  }
  if(base.action==='hierarchy'){
   await client.query("SELECT pg_advisory_xact_lock(hashtext('infocus-hierarchy'))");
-  const b=z.object({employeeId:uuid,managerId:uuid,hrPartnerId:uuid}).parse(input);
+  const b=z.object({employeeId:uuid,managerId:uuid,hrPartnerId:uuid,clientEmails:clientEmailsSchema.optional(),wfhApproverIds:z.array(uuid).max(3).optional()}).parse(input);
+  if(b.wfhApproverIds?.length)throw new AppError('WFH requests now use the Manager and HR Manager. Refresh this page before saving the hierarchy.');
   if(!(await client.query('SELECT id FROM employees WHERE id=$1 FOR UPDATE',[b.employeeId])).rowCount)throw new AppError('Employee not found.',404);
   await approver(client,b.managerId,b.employeeId);
   if(!(await client.query("SELECT 1 FROM employees WHERE id=$1 AND id<>$2 AND employment_status='Active' AND 'HR'=ANY(roles)",[b.hrPartnerId,b.employeeId])).rowCount)throw new AppError('Choose another active user with the HR role.');
+  if(b.clientEmails!==undefined){
+   // Preserve retained contact IDs, and retire pending mail before removing a contact.
+   await client.query(`UPDATE mail_outbox SET status='Skipped',last_error='Client contact was removed from the employee hierarchy.',updated_at=now()
+    WHERE client_contact_id IN (SELECT id FROM employee_client_contacts WHERE employee_id=$1 AND NOT(email=ANY($2::text[])))
+    AND status IN ('Queued','Retry','Failed')`,[b.employeeId,b.clientEmails]);
+   await client.query('DELETE FROM employee_client_contacts WHERE employee_id=$1 AND NOT(email=ANY($2::text[]))',[b.employeeId,b.clientEmails]);
+   await client.query(`INSERT INTO employee_client_contacts(employee_id,email) SELECT $1,email FROM unnest($2::text[]) AS address(email)
+    ON CONFLICT(employee_id,email) DO NOTHING`,[b.employeeId,b.clientEmails]);
+  }
   await client.query(`INSERT INTO employee_hierarchy(employee_id,manager_id,leave_approver_id,hr_partner_id) VALUES($1,$2,$2,$3)
    ON CONFLICT(employee_id) DO UPDATE SET manager_id=$2,leave_approver_id=$2,hr_partner_id=$3,updated_at=now()`,[b.employeeId,b.managerId,b.hrPartnerId]);
   // Preserve completed decisions and move pending requests when Admin saves the hierarchy.
-  await client.query("UPDATE leave_requests SET approver_id=$2 WHERE employee_id=$1 AND status='Pending' AND approver_id IS DISTINCT FROM $2",[b.employeeId,b.managerId]);
+  await client.query("UPDATE leave_requests SET approver_id=$2,hr_approver_id=$3 WHERE employee_id=$1 AND status='Pending' AND (approver_id,hr_approver_id) IS DISTINCT FROM ($2::uuid,$3::uuid)",[b.employeeId,b.managerId,b.hrPartnerId]);
+  await setWfhApprovers(client,b.employeeId,[...new Set([b.managerId,b.hrPartnerId])]);
   await audit(client,actor.id,'HierarchyUpdated','employee',b.employeeId,b);return {ok:true};
  }
  throw new AppError('Unknown administrative action.');

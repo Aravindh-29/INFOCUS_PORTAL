@@ -1,8 +1,9 @@
 'use client';
 import MailboxIntegration from './MailboxIntegration';
 import ChangeTenant from './ChangeTenant';
-import {useEffect,useState,type FormEvent} from 'react';
-import {RefreshCw} from 'lucide-react';
+import RevealClientSecret from './RevealClientSecret';
+import {useCallback,useEffect,useState,type FormEvent} from 'react';
+import {Eye,RefreshCw} from 'lucide-react';
 import './azure-integration.css';
 import {Field,Modal,Panel} from './ui';
 import AzureSetupGuide from './AzureSetupGuide';
@@ -13,6 +14,8 @@ export default function AzureIntegration(){
  const [now,setNow]=useState(Date.now);
  const [guideOpen,setGuideOpen]=useState(false);
  const [changingTenant,setChangingTenant]=useState(false);
+ const [revealConnection,setRevealConnection]=useState<{tenant:string;client:string}|null>(null);
+ const closeReveal=useCallback(()=>setRevealConnection(null),[]);
  const [pendingSso,setPendingSso]=useState<boolean|null>(null);
  const [status,setStatus]=useState<Status|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  async function refresh(){
@@ -33,6 +36,7 @@ export default function AzureIntegration(){
  const syncing=busy||!!status?.syncing;
  return <section><header className="psp-page-heading"><h1>Azure integration</h1><button type="button" className="secondary" aria-haspopup="dialog" onClick={()=>setGuideOpen(true)}>Guide</button></header>
  {changingTenant&&<ChangeTenant close={()=>setChangingTenant(false)}/>}
+ {revealConnection&&<RevealClientSecret {...revealConnection} close={closeReveal}/>}
  {guideOpen&&<AzureSetupGuide redirect={status?.redirect} initialTopic={tab==='sso'?'sso':'sync'} close={()=>setGuideOpen(false)}/>}
  {pendingSso!==null&&<Modal title={pendingSso?'Disable password login?':'Enable password login?'} close={()=>setPendingSso(null)}>
   <p>{pendingSso?'Password-based login will be disabled for everyone, including local administrators. Users will sign in with Microsoft. Existing local login sessions will end.':'Password-based login will be enabled for eligible local accounts alongside Microsoft sign-in. Microsoft accounts will continue to use Microsoft sign-in.'}</p>
@@ -52,7 +56,7 @@ export default function AzureIntegration(){
  <p>In Azure, open App registrations → INFOCUS Company Portal → Authentication, and register the Web redirect URI above. In Enterprise applications → Properties, set Assignment required to No for portal-managed access. Activate each user and assign their role in INFOCUS → Users &amp; access.</p>
  <a className="secondary" href="/auth/sign-in" target="_blank" rel="noopener noreferrer">Test Microsoft sign-in</a></>}
  <p role="status">{message}</p></div></Panel>:<Panel><div className="psp-detail-body"><h2>Microsoft Entra ID</h2><p>Sync enabled directory members every five minutes. New employees start inactive until an administrator completes onboarding.</p>
- {status&&<><p>Web redirect URI <code>{status.redirect}</code></p><form onSubmit={submit} className="form-grid" key={status.tenant}><Field label="Directory (tenant) ID"><input name="tenant" required defaultValue={status.tenant}/></Field><Field label="Application (client) ID"><input name="client" required defaultValue={status.client}/></Field><Field label="Client secret value"><input name="secret" type="password" autoComplete="new-password" placeholder={status.tenant ? "••••••••••••" : undefined} title={status.tenant ? "Saved secret. Enter a new value to replace it." : undefined} required={!status.tenant}/></Field>
+ {status&&<><p>Web redirect URI <code>{status.redirect}</code></p><form onSubmit={submit} className="form-grid" key={status.tenant}><Field label="Directory (tenant) ID"><input name="tenant" required defaultValue={status.tenant}/></Field><Field label="Application (client) ID"><input name="client" required defaultValue={status.client}/></Field><Field label="Client secret value"><div className="azure-secret-field"><input name="secret" type="password" autoComplete="new-password" placeholder={status.tenant ? "••••••••••••" : undefined} title={status.tenant ? "Saved secret. Enter a new value to replace it." : undefined} required={!status.tenant}/><button type="button" className="icon-button" aria-label="Reveal saved client secret" aria-haspopup="dialog" disabled={!status.tenant||!status.client||syncing} title={status.tenant?'Reveal saved client secret with Admin password':'Save the Azure connection first'} onClick={()=>{if(status.tenant&&status.client)setRevealConnection({tenant:status.tenant,client:status.client})}}><Eye size={20} aria-hidden="true"/></button></div></Field>
  <button className="primary" disabled={busy}>{busy?'Connecting…':'Save connection and sync'}</button></form>
  {status.tenant&&<div className="azure-schedule"><button className="secondary" disabled={syncing} onClick={()=>run({action:'sync'})}><RefreshCw aria-hidden="true" size={17} className={syncing?'azure-spinning':undefined}/>{syncing?'Syncing…':'Sync now'}</button>
  {status.nextRun>0&&<div>Next automatic sync <strong>{new Date(status.nextRun).toLocaleTimeString()}</strong> <span className="azure-countdown" role="timer" aria-label="Time until next automatic sync">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></div>}</div>}

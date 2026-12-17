@@ -3,6 +3,7 @@
 import {useEffect,useId,useRef,useState,type FormEvent,type KeyboardEvent} from 'react';
 import {useSearchParams} from 'next/navigation';
 import DatePicker from './DatePicker';
+import EmailTemplates from './EmailTemplates';
 import {setPortalOptions} from './location';
 import {dateLabel,type Workspace,type Mutate,type LeaveType} from './types';
 import {Panel,Field,Modal,Badge} from './ui';
@@ -13,6 +14,7 @@ const tabs=[
  {id:'leave',label:'Leave'},
  {id:'page-defaults',label:'Page defaults'},
  {id:'automation',label:'Approval automation'},
+ {id:'email-templates',label:'Email templates'},
 ] as const;
 type ConfigurationTab=typeof tabs[number]['id'];
 
@@ -207,7 +209,6 @@ export default function Configuration({data,mutate,initialTab}:{data:Workspace;m
  return <section className="management-page">
   <div className="page-heading">
    <div>
-    <span className="eyebrow">ADMIN / CONFIGURATION</span>
     <h1>Company configuration</h1>
     <p>Work rules, leave approvals, leave allowances and portal defaults.</p>
    </div>
@@ -339,6 +340,10 @@ export default function Configuration({data,mutate,initialTab}:{data:Workspace;m
     <p>The background worker checks every enabled leave rule once a minute. You can also run those checks now.</p>
     <button type="button" className="secondary" disabled={busy} onClick={checkApprovals}>Check due approvals now</button>
    </Panel>
+  </section>
+
+  <section {...panelProps('email-templates')}>
+   {active==='email-templates'&&<EmailTemplates/>}
   </section>
 
   {removing&&<Modal title={'Remove '+removing.name} close={()=>{if(!busy)setRemoving(null)}}>

@@ -1,11 +1,10 @@
 'use client';
-import {highestRoleLabel} from './types';
 
 import {useCallback,useLayoutEffect,useRef,useState} from 'react';
 import {
  ChevronDown,LayoutDashboard,CalendarDays,CalendarPlus,CalendarCheck,Clock3,
  FileClock,Settings,ShieldUser,PanelLeftClose,
- PanelLeftOpen,LogOut,UsersRound,BriefcaseBusiness,X,type LucideIcon,
+ PanelLeftOpen,UsersRound,BriefcaseBusiness,X,type LucideIcon,
 } from 'lucide-react';
 import InfocusWordmarkAnimation from '../brand/InfocusWordmarkAnimation';
 import type {Workspace} from './types';
@@ -25,6 +24,8 @@ const icons:Record<string,LucideIcon>={
  Overview:CalendarDays,
  'My requests':CalendarPlus,
  'Leave approvals':CalendarCheck,
+ 'Work from home':CalendarDays,
+ 'WFH approvals':CalendarCheck,
  'Leave reports':CalendarDays,
  'Employee directory':UsersRound,
  'Companies & projects':BriefcaseBusiness,
@@ -36,6 +37,7 @@ const icons:Record<string,LucideIcon>={
 type SidebarProps={
  data:Workspace;
  leaveCount:number;
+ wfhCounts?:{approvals:number;updates:number};
  requestCount:number;
  managementLabel?:'Administration'|'HR';
  sections:NavigationSection[];
@@ -46,10 +48,9 @@ type SidebarProps={
  navigate:(section:string,tab:string)=>void;
  toggle:()=>void;
  close:()=>void;
- signOut:()=>void;
 };
 
-export default function Sidebar({data,leaveCount,requestCount,managementLabel,sections,section,tab,collapsed,mobile,navigate,toggle,close,signOut}:SidebarProps){
+export default function Sidebar({data,leaveCount,requestCount,wfhCounts={approvals:0,updates:0},managementLabel,sections,section,tab,collapsed,mobile,navigate,toggle,close}:SidebarProps){
  const groupNames=sections.filter(item=>item.tabs.length>0).map(item=>item.name).join('\n');
  const activeGroup=groupNames.split('\n').includes(section)?section:null;
  const storageKey='infocus.sidebar.'+data.actor.id;
@@ -80,7 +81,6 @@ export default function Sidebar({data,leaveCount,requestCount,managementLabel,se
   changeOpenSection(activeGroup);
  },[activeGroup,changeOpenSection,section]);
 
- const initials=data.actor.display_name.split(' ').map(s=>s[0]).slice(0,2).join('');
 
  const approvals=sections.find(item=>item.name==='Approvals');
 
@@ -88,7 +88,7 @@ export default function Sidebar({data,leaveCount,requestCount,managementLabel,se
   const TabIcon=icons[label]||item.icon;
   const targetSection=item.name;
   const active=targetSection===section&&tab===label;
-  const count=label==='Leave approvals'?leaveCount:label==='My requests'?requestCount:0;
+  const count=label==='Leave approvals'?leaveCount:label==='My requests'?requestCount:label==='WFH approvals'?wfhCounts.approvals:label==='Work from home'?wfhCounts.updates:0;
   return <button type="button" key={label} className={'portal-nav-item'+(active?' active':'')}
    onClick={()=>navigate(targetSection,label)} aria-current={active?'page':undefined}
    aria-label={collapsed?label:undefined} title={collapsed?label:undefined}>
@@ -119,7 +119,7 @@ export default function Sidebar({data,leaveCount,requestCount,managementLabel,se
    </section>;
   }
 
-  const groupUnreadCount=item.name==='Approvals'?leaveCount:item.tabs.includes('My requests')?requestCount:0;
+  const groupUnreadCount=item.name==='Approvals'?leaveCount+wfhCounts.approvals:item.tabs.includes('My requests')?requestCount:item.name==='myTime'?wfhCounts.updates:0;
   const expanded=!collapsed&&openSection===item.name;
   const current=item.name===section&&item.tabs.includes(tab);
   const groupId='portal-group-'+item.name.toLowerCase().replaceAll(' ','-');
@@ -174,11 +174,6 @@ export default function Sidebar({data,leaveCount,requestCount,managementLabel,se
      </div>}
    </nav>
    <div className="portal-sidebar-footer">
-    <div className="portal-sidebar-user">
-     <span className="portal-sidebar-avatar" aria-hidden="true">{initials}</span>
-     <div className="portal-sidebar-user-info"><strong>{data.actor.display_name}</strong><span>{highestRoleLabel(data.actor.roles)}</span></div>
-     <button className="icon-button portal-sidebar-logout" aria-label="Sign out from sidebar" title="Sign out" onClick={signOut}><LogOut size={17}/></button>
-    </div>
     <button className="portal-sidebar-collapse" type="button" onClick={toggle} aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!collapsed} aria-controls="portal-sidebar">
      {collapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}<span>{collapsed?'Expand navigation':'Collapse navigation'}</span>
     </button>

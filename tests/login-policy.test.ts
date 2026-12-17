@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {localLoginAllowed,localAccountAllowed,loginEmail,setupAdminEmail} from '../src/server/login-policy.ts';
+import {localLoginAllowed,localIdentifierAllowed,localAccountAllowed,loginEmail,setupAdminEmail} from '../src/server/login-policy.ts';
 
 test('first deployment allows setup login on HTTPS but not public HTTP',()=>{
  assert.equal(localLoginAllowed('bootstrap',new URL('https://infocuscs.com'),false),true);
@@ -17,6 +17,12 @@ test('bootstrap login is restricted to the setup Admin',()=>{
  assert.equal(localAccountAllowed('bootstrap',setupAdminEmail,['Admin']),true);
  assert.equal(localAccountAllowed('bootstrap',setupAdminEmail,['Employee']),false);
  assert.equal(localAccountAllowed('bootstrap','someone@example.com',['Admin']),false);
+});
+
+test('only the setup identifier is admitted to bootstrap password checks',()=>{
+ assert.equal(localIdentifierAllowed('bootstrap',loginEmail('Admin')),true);
+ assert.equal(localIdentifierAllowed('bootstrap','example@example.invalid'),false);
+ assert.equal(localIdentifierAllowed('local','example@example.invalid'),true);
 });
 
 

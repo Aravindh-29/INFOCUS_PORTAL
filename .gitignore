@@ -24,6 +24,7 @@ dist/
 *-credentials.txt
 *-credentials.pending
 *.pid
+scripts/seed-preview-2026.ts
 
 # Logs, tests and coverage output
 *.log

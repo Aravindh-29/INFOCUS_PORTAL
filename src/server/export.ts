@@ -9,14 +9,59 @@ import {finished} from 'node:stream/promises';
 import type {PoolClient} from 'pg';
 import {hr,AppError,admin,type Actor} from '../domain/rules.ts';
 import {withReportExport} from './reports.ts';
+import {activityName} from '../domain/effort-report-filters.ts';
 import {withLeaveReportExport} from './leave-reports.ts';
 import {transaction,audit} from './db.ts';
 import {hierarchyPeople,hierarchyReady} from './hierarchy.ts';
+import {reportBatches} from './report-query.ts';
 
 type DataRow=Record<string,unknown>;
 type Columns=Array<[header:string,key:string,width?:number]>;
 type Batches=AsyncIterable<DataRow[]>|Iterable<DataRow[]>;
 const maxDataRows=1048575;
+
+// WFH is an approved date-based request, distinct from recorded Home hours.
+// The full workbook scopes these sheets to dates, people and assignment dates.
+const wfhExportSql=`WITH filters AS (
+ SELECT $1::date AS date_from,$2::date AS date_to,$3::uuid[] AS employees,$4::uuid[] AS projects,$5::uuid AS company,$6::text AS source
+), request_days AS (
+ SELECT r.id,r.employee_id,r.status,day::date AS day FROM wfh_requests r JOIN employees e ON e.id=r.employee_id
+ CROSS JOIN filters f CROSS JOIN LATERAL unnest(r.working_dates) AS day
+ WHERE day BETWEEN f.date_from AND f.date_to AND (f.employees IS NULL OR e.id=ANY(f.employees)) AND (f.source IS NULL OR e.data_origin=f.source)
+ AND ((f.projects IS NULL AND f.company IS NULL) OR EXISTS (
+  SELECT 1 FROM project_assignments a JOIN projects p ON p.id=a.project_id
+  WHERE a.employee_id=r.employee_id AND a.starts_on<=day AND COALESCE(LEAST(a.ends_on,a.removed_on-1,p.deleted_on-1),'infinity'::date)>=day
+  AND (f.projects IS NULL OR p.id=ANY(f.projects)) AND (f.company IS NULL OR p.company_id=f.company)
+ ))
+)`;
+function wfhBatches(client:PoolClient,params:URLSearchParams,from:string,to:string,view:'requests'|'summary'){
+ const ids=(key:string)=>{const values=params.getAll(key).flatMap(value=>value.split(',')).filter(Boolean);return values.length?values:null;};
+ const values=[from,to,ids('employee'),ids('project'),params.get('company')||null,params.get('source')||null];
+ const sql=view==='requests'?`${wfhExportSql}, selected AS (SELECT id,count(DISTINCT day)::int AS days_in_period FROM request_days GROUP BY id)
+ SELECT e.display_name AS employee,e.email,r.starts_on,r.ends_on,selected.days_in_period,cardinality(r.working_dates) AS requested_days,r.status,
+  r.reason,d.display_name AS decided_by,r.decided_at,r.decision_comment,
+  (SELECT string_agg(p.display_name,', ' ORDER BY p.display_name) FROM wfh_request_approvers a JOIN employees p ON p.id=a.approver_id WHERE a.request_id=r.id) AS approvers
+ FROM selected JOIN wfh_requests r ON r.id=selected.id JOIN employees e ON e.id=r.employee_id LEFT JOIN employees d ON d.id=r.decided_by
+ ORDER BY r.starts_on DESC,e.display_name,r.id`:
+ `${wfhExportSql}, counts AS (
+  SELECT d.employee_id,count(DISTINCT d.day) FILTER(WHERE d.status='Approved')::int AS approved_days,
+   count(DISTINCT d.day) FILTER(WHERE d.status='Pending')::int AS pending_days,
+   count(DISTINCT d.id) FILTER(WHERE d.status='Rejected')::int AS rejected_requests,
+   count(DISTINCT d.id) FILTER(WHERE d.status='Cancelled')::int AS cancelled_requests FROM request_days d GROUP BY d.employee_id
+ ), home AS (
+  SELECT e.id AS employee_id,count(DISTINCT te.work_date)::int AS logged_home_days,sum(te.minutes)::float8/60 AS logged_home_hours
+  FROM time_entries te JOIN timesheets t ON t.id=te.timesheet_id JOIN employees e ON e.id=t.employee_id
+  LEFT JOIN project_assignments a ON a.id=te.assignment_id LEFT JOIN projects p ON p.id=a.project_id CROSS JOIN filters f
+  WHERE te.work_location='Home' AND te.work_date BETWEEN f.date_from AND LEAST(f.date_to,(now() AT TIME ZONE (SELECT timezone FROM work_policies WHERE id=1))::date)
+  AND (f.employees IS NULL OR e.id=ANY(f.employees)) AND (f.source IS NULL OR e.data_origin=f.source)
+  AND (f.projects IS NULL OR p.id=ANY(f.projects)) AND (f.company IS NULL OR p.company_id=f.company) GROUP BY e.id
+ ) SELECT e.display_name AS employee,e.email,e.department,COALESCE(c.approved_days,0) AS approved_days,
+  COALESCE(c.pending_days,0) AS pending_days,COALESCE(c.rejected_requests,0) AS rejected_requests,COALESCE(c.cancelled_requests,0) AS cancelled_requests,
+  COALESCE(h.logged_home_days,0) AS logged_home_days,COALESCE(h.logged_home_hours,0) AS logged_home_hours
+ FROM (SELECT employee_id FROM counts UNION SELECT employee_id FROM home) selected JOIN employees e ON e.id=selected.employee_id
+ LEFT JOIN counts c ON c.employee_id=e.id LEFT JOIN home h ON h.employee_id=e.id ORDER BY e.display_name,e.id`;
+ return reportBatches<DataRow>(client,sql,values);
+}
 
 async function writeRows(book:ExcelJS.stream.xlsx.WorkbookWriter,title:string,columns:Columns,batches:Batches,
  check:()=>void,format:(row:DataRow)=>DataRow=row=>row){
@@ -83,8 +128,8 @@ const masterSheets:MasterSheet[]=[
   sql:`SELECT e.display_name AS employee,p.name AS project,c.name AS client,a.starts_on,a.ends_on,
     LEAST(a.removed_on,p.deleted_on) AS cutoff FROM project_assignments a
     JOIN employees e ON e.id=a.employee_id JOIN projects p ON p.id=a.project_id LEFT JOIN companies c ON c.id=p.company_id`},
- {name:'Hierarchy',columns:[['Employee','employee'],['Manager','manager'],['Leave approver','leave_approver'],['HR Manager','hr_partner'],['Hierarchy defined','defined']],
-  sql:`SELECT e.display_name AS employee,m.display_name AS manager,CASE WHEN ${hierarchyReady} THEN m.display_name END AS leave_approver,
+ {name:'Hierarchy',columns:[['Employee','employee'],['Manager','manager'],['Leave reviewers','leave_approver'],['HR Manager','hr_partner'],['Hierarchy defined','defined']],
+  sql:`SELECT e.display_name AS employee,m.display_name AS manager,CASE WHEN ${hierarchyReady} THEN concat_ws(' / ',m.display_name,CASE WHEN hr.id<>m.id THEN hr.display_name END) END AS leave_approver,
     hr.display_name AS hr_partner,${hierarchyReady} AS defined
     FROM employees e LEFT JOIN employee_hierarchy h ON h.employee_id=e.id ${hierarchyPeople}`},
  {name:'Entitlements',columns:[['Leave type','leave_type'],['Annual days','annual_days'],['Active','active']],
@@ -162,7 +207,7 @@ async function workbookFile(actor:Actor,params:URLSearchParams,signal?:AbortSign
    ]]);
    await add('Summary',[['Days in period','days'],['Requests','requests'],['Employees','employees'],['Approved days','approvedDays']],[[report.summary]]);
    await add('Leave requests',[['Employee','employee'],['Email','email',32],['Type','leave_type'],['Start','starts_on'],['End','ends_on'],
-    ['Days in period','days'],['Requested days','requested_days'],['Status','status'],['Approver','approver'],['Decision source','decision_source']],batches('leaves'));
+    ['Days in period','days'],['Requested days','requested_days'],['Status','status'],['Reviewers / decision by','approver'],['Decision source','decision_source']],batches('leaves'));
    await add('By employee',leaveGroupColumns,batches('leaveEmployees'));
    await add('By leave type',leaveGroupColumns,batches('leaveTypes'));
    await add('By status',leaveGroupColumns,batches('leaveStatuses'));
@@ -176,10 +221,14 @@ async function workbookFile(actor:Actor,params:URLSearchParams,signal?:AbortSign
     {setting:'Generated',value:new Date().toISOString()},
     {setting:'Data',value:report.source?'November 2026 test data':'All portal records'},
     {setting:'Scope',value:'Effort and project members follow the selected filters. The full workbook also includes authorised timesheet reference data.'},
+    {setting:'Work category',value:report.effortFilters.workCategory},
+    {setting:'Non-project activity',value:report.effortFilters.activityCode?activityName(report.effortFilters.activityCode):'All'},
+    {setting:'Work location',value:report.effortFilters.workLocation??'All'},
+    ...(full?[{setting:'WFH sheets',value:'Approved WFH days are request dates, not attendance. WFH sheets use the selected dates, employees, project/client assignment dates and data source; work category, activity and work location filters apply only to recorded effort.'}]:[]),
    ]]);
    await add('Effort entries',[['Employee','employee'],['Email','email',32],['Client','client'],['Project','project',32],
-    ['Date','work_date'],['Hours','hours'],['Activity','activity',35],['Work location','work_location'],['Data source','data_origin']],
-    batches('entries'),r=>({...r,hours:Number(r.minutes)/60}));
+    ['Date','work_date'],['Hours','hours'],['Activity','activity',35],['Work location','work_location'],['Data source','data_origin'],['Work category','work_category'],['Activity category','activity_name']],
+    batches('entries'),r=>({...r,hours:Number(r.minutes)/60,activity_name:activityName(r.activity_code as string|null)}));
    await add('By employee',groupColumns,batches('employees'));
    await add('By project',groupColumns,batches('projects'));
    await add('By month',[['Month','month'],['Recorded hours','hours']],[report.byMonth]);
@@ -187,6 +236,8 @@ async function workbookFile(actor:Actor,params:URLSearchParams,signal?:AbortSign
     ['Role','role'],['Recorded hours','hours']],batches('members'));
    if(full){
     await addMaster(client);
+    await add('WFH summary',[['Employee','employee'],['Email','email',32],['Department','department'],['Approved WFH days','approved_days'],['Pending WFH days','pending_days'],['Rejected requests','rejected_requests'],['Cancelled requests','cancelled_requests'],['Logged Home days','logged_home_days'],['Logged Home hours','logged_home_hours']],wfhBatches(client,params,report.from,report.to,'summary'));
+    await add('WFH requests',[['Employee','employee'],['Email','email',32],['Start','starts_on'],['End','ends_on'],['Days in period','days_in_period'],['Requested days','requested_days'],['Status','status'],['Approvers','approvers',35],['Decided by','decided_by'],['Decision time','decided_at'],['Reason','reason',45],['Decision comment','decision_comment',45]],wfhBatches(client,params,report.from,report.to,'requests'));
     if(admin(actor)){
      const {rows:[policy]}=await client.query('SELECT * FROM work_policies WHERE id=1');
      await add('Configuration',[['Setting','setting',35],['Value','value',55]],[Object.entries(policy).filter(([setting])=>!['auto_approve_time','auto_approve_leave','auto_approve_after_hours','enforce_expected_hours','allow_reopen_approved'].includes(setting)).map(([setting,value])=>

@@ -4,5 +4,5 @@ export const hierarchyPeople=`LEFT JOIN employees m ON m.id=h.manager_id
 
 export const hierarchyReady=`COALESCE(
  m.employment_status='Active' AND m.roles && ARRAY['Approver','HR','Admin']::text[]
- AND hr.employment_status='Active' AND 'HR'=ANY(hr.roles) AND hr.id<>h.employee_id,
+ AND m.id<>h.employee_id AND hr.employment_status='Active' AND 'HR'=ANY(hr.roles) AND hr.id<>h.employee_id,
  false)`;

@@ -1,0 +1,42 @@
+.panel{min-width:0;padding:1.5rem}.heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}.heading h2{display:flex;align-items:center;gap:.6rem;margin:0;font-size:1.15rem}.heading label{display:flex;align-items:center;gap:.6rem;font-size:.85rem}.heading input{width:6.5rem;min-width:0}.scroll{overflow-x:auto}.scroll table{width:100%;border-collapse:collapse;min-width:620px}.scroll caption{text-align:left;font-weight:600;padding:.75rem 0}.scroll th{text-align:left;background:#fff;color:#203349}.scroll th,.scroll td{padding:.9rem 1rem;border-bottom:1px solid #d4deeb;vertical-align:middle}.scroll td{font-size:.9rem}.scroll th{font-size:.85rem}.status{display:inline-flex;border-radius:9px;padding:.3rem .6rem;background:#ece6fa;color:#57398c;font-weight:600}.status[data-status=Approved]{background:#dff2e9;color:#147954}.status[data-status=Pending]{background:#fff1d4;color:#825500}.status[data-status=Declined]{background:#fae3e9;color:#a52948}.note{font-size:.85rem;color:#6c6380}.paging,.paging>div{display:flex;align-items:center;justify-content:space-between;gap:.7rem}.paging{margin-top:1rem;font-size:.85rem}.paging button{min-height:2rem;padding:.4rem}@media(max-width:650px){.panel{padding:1rem}.heading{align-items:flex-start}.paging{align-items:flex-start;flex-direction:column}}
+
+.wfhSummary table {
+ min-width: 360px;
+ table-layout: fixed;
+}
+.wfhSummary th, .wfhSummary td {
+ text-align: center;
+}
+.wfhSummary td {
+ font-size: 1.25rem;
+ font-weight: 700;
+}
+.requestHeading {
+ margin: 1.5rem 0 .85rem;
+ font-size: 1rem;
+}
+.requestScroll {
+ max-height: clamp(14rem, 50vh, 25rem);
+ overflow: auto;
+}
+.requestScroll table {
+ border-collapse: separate;
+ border-spacing: 0;
+}
+.requestScroll th {
+ position: sticky;
+ top: 0;
+ z-index: 1;
+}
+.requestScroll:focus-visible {
+ outline: 2px solid #8b58e5;
+ outline-offset: 2px;
+}
+.status[data-status=Rejected] {
+ background: #fae3e9;
+ color: #a52948;
+}
+.status[data-status=Cancelled] {
+ background: #eceaf0;
+ color: #5d5668;
+}

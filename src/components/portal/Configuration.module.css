@@ -26,8 +26,8 @@
  color: #4c239b;
 }
 .tabs button[aria-selected="true"] {
- border-bottom-color: #7543da;
- color: #4d1faf;
+ border-bottom-color: var(--accent);
+ color: var(--accent-deep);
 }
 .tabs button:focus-visible {
  border-radius: 6px;
@@ -85,12 +85,12 @@
  border-radius:50%;
  background:#6e637f;
 }
-.toggle input[role="switch"]:checked {border-color:#6331c1;background:#7543d4}
+.toggle input[role="switch"]:checked {border-color:var(--accent);background:var(--accent)}
 .toggle input[role="switch"]:checked::before {transform:translateX(16px);background:white}
-.toggle input[role="switch"]:focus-visible {outline:2px solid #6331c1;outline-offset:3px}
+.toggle input[role="switch"]:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
 .wait {display:grid;gap:4px;font-size:13px;font-weight:600}
 .wait input {width:100%;min-height:38px}
-.rowActions {display:flex;align-items:center;gap:14px;white-space:nowrap}
+.rowActions {display:flex;align-items:center;justify-content:center;gap:14px;white-space:nowrap}
 .remove {background:none;color:#a21c43;font-weight:650;padding:6px 0}
 .remove:hover {text-decoration:underline}
 .removeButton {border-radius:10px;padding:11px 16px;background:#ad2147;color:white;font-weight:650}

@@ -3,6 +3,7 @@ import type {PoolClient} from 'pg';
 import {transaction} from './db.ts';
 import {AppError,hr,validDate,type Actor} from '../domain/rules.ts';
 import {localToday} from '../domain/policy.ts';
+import {effortReportFilters} from '../domain/effort-report-filters.ts';
 
 export type TrendUnit='day'|'month'|'year';
 
@@ -26,7 +27,8 @@ async function reportSettings(client:PoolClient,params:URLSearchParams){
  const employees=selectedIds(params,'employee'),projects=selectedIds(params,'project');
  const days=1+(Date.parse(to)-Date.parse(from))/86400000;
  const trendUnit:TrendUnit=days<=62?'day':days<=1096?'month':'year';
- return {from,to,source,trendUnit,values:[from,to,employees,projects,company,source]};
+ const effortFilters=effortReportFilters(params);
+ return {from,to,source,trendUnit,effortFilters,values:[from,to,employees,projects,company,source]};
 }
 export type Settings=Awaited<ReturnType<typeof reportSettings>>;
 

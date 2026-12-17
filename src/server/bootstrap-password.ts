@@ -1,6 +1,6 @@
-export const defaultBootstrapPassword='Admin@123';
 export function bootstrapPassword(value:string|undefined){
- const password=value||defaultBootstrapPassword;
- if(password.startsWith('REPLACE_')||password.length<8||password.length>200)throw Error('Use an initial Admin password of 8–200 characters.');
- return {password,mustChange:password===defaultBootstrapPassword};
+ if(!value || value.trim().length<12 || value.length>200 || value.startsWith('REPLACE_')){
+  throw Error('Set BOOTSTRAP_ADMIN_PASSWORD to a unique password of 12–200 characters before creating the setup Admin.');
+ }
+ return value;
 }

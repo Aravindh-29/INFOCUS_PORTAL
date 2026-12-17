@@ -24,7 +24,7 @@ Run the regression checks with `npm run test:security`. Existing authorization t
 
 ## Deployment requirements and limits
 
-- The requested initial password Admin@123 is deliberately retained. It is a known, weak setup password: supply a unique strong BOOTSTRAP_ADMIN_PASSWORD for a new public deployment. The bootstrap command does not rotate an already-created password. Enable and verify Microsoft SSO before general use; enabling SSO blocks all local logins and invalidates local sessions.
+- Bootstrap now requires an explicit 12–200 character BOOTSTRAP_ADMIN_PASSWORD for a new account. On upgrades from earlier releases, change any setup password that still uses the former shared default. The bootstrap command does not rotate an already-created password. Enable and verify Microsoft SSO before general use; enabling SSO blocks all local logins and invalidates local sessions.
 - HTTPS, restricted database access, private Entra configuration storage, host patches and backups must be verified on the deployed server. Local tests cannot establish their correctness remotely.
 - Dependencies can acquire new advisories after this review; rerun npm audit before release and regularly thereafter.
 - The full historical HTTP fixture suite assumes old demo accounts. It was not run against operational data; targeted read-only/rejection checks were used instead.

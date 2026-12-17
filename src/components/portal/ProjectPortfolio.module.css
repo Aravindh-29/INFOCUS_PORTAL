@@ -1,6 +1,6 @@
 .surface:global(.panel) {
  background: #fff;
- border-color: #e7e1f1;
+ border-color: var(--line);
 }
 
 .directory {
@@ -23,8 +23,8 @@
  min-height: 27px;
  border-radius: 8px;
  padding: 2px 8px;
- background: #ede4ff;
- color: #5427a7;
+ background: var(--accent);
+ color: white;
  font-weight: 700;
 }
 
@@ -34,15 +34,16 @@
  gap: 11px;
  padding: 0 13px;
  margin-bottom: 12px;
- border: 1px solid #d1c7e1;
+ border: 1px solid #bdc8d5;
  border-radius: 9px;
  color: #524468;
 }
 
-.search:focus-within {outline: 2px solid #8555dd; outline-offset: 2px}
-.search svg {flex: none; color: #7451a5}
+.search:focus-within {outline: 2px solid var(--accent); outline-offset: 2px}
+.search svg {flex: none; color: var(--muted)}
 .search input,
 .search input:focus {
+ outline: none;
  flex: 1;
  width: 100%;
  min-width: 0;
@@ -54,47 +55,61 @@
 .search input::placeholder {color: #70677e}
 .search > span {white-space: nowrap; font-size: 13px; font-weight: 650}
 
-.directoryTable {
+:global(.workspace) .directory .directoryTable {
+ border: 0;
  border-collapse: separate;
  border-spacing: 0 9px;
+ background: transparent;
 }
 
-.directoryTable thead th {
+:global(.workspace) .directory .directoryTable thead th {
+ padding: 3px 16px 2px;
  background: transparent;
- padding: 0 14px 3px;
- color: #524468;
+ border: 0;
+ color: #34465e;
  font-size: 11px;
  font-weight: 700;
  text-transform: uppercase;
- letter-spacing: .055em;
+ letter-spacing: .06em;
 }
+.directory .directoryTable :is(th,td):first-child,
+.teamPanel .members :is(th,td):first-child {text-align: left}
 
-.directoryTable tbody :is(th, td) {
- padding: 13px 14px;
- border-block: 1px solid #ded6ec;
+:global(.workspace) .directory .directoryTable tbody tr > :is(th, td) {
+ padding: 13px 15px;
+ border: 0;
+ border-block: 1px solid #c9d3df;
  background: #fff;
  font-size: 14px;
- color: #453855;
+ color: var(--ink);
+ transition: border-color .15s, background-color .15s;
+}
+
+:global(.workspace) .directory .directoryTable tbody tr > :first-child {
+ border-left: 1px solid #c9d3df;
+ border-radius: 10px 0 0 10px;
+}
+:global(.workspace) .directory .directoryTable tbody tr > :last-child {
+ border-right: 1px solid #c9d3df;
+ border-radius: 0 10px 10px 0;
+}
+
+:global(.workspace) .directory .directoryTable tbody th {
+ text-transform: none;
+ letter-spacing: normal;
+ font-size: 14px;
 }
 
 .directoryTable tbody th {
- border-left: 1px solid #ded6ec;
- border-radius: 11px 0 0 11px;
  white-space: normal;
 }
 
-.directoryTable tbody tr > :last-child {
- border-right: 1px solid #ded6ec;
- border-radius: 0 11px 11px 0;
-}
 
-.directoryTable tbody tr:hover > * {
- border-color: #b79de7;
- background: #fcfaff;
+.directoryTable tbody tr {cursor: pointer}
+:global(.workspace) .directory .directoryTable tbody tr:is(:hover,:focus-within) > :is(th,td) {
+ border-color: var(--accent);
+ background-color: #fafaff;
 }
-
-.directoryTable thead th:last-child,
-.actionCell {text-align: right}
 
 .nameCell {width: 32%}
 .locationCell {width: 25%}
@@ -103,9 +118,11 @@
  align-items: center;
  gap: 8px;
 }
-.projectName {gap: 12px; color: var(--ink); overflow-wrap: anywhere}
+.projectName {gap: 12px; max-width: 100%; color: var(--ink); overflow-wrap: anywhere}
+.projectLabel {display: grid; min-width: 0; gap: 3px; text-align: left}
+.projectLabel small {color: var(--muted); font-size: 12px; font-weight: 400}
 .location {overflow-wrap: anywhere}
-.location svg, .memberCount svg {flex: none; color: #7547c2}
+.location svg, .memberCount svg {flex: none; color: var(--accent-deep)}
 .memberCount {white-space: nowrap}
 
 .projectIcon {
@@ -114,8 +131,8 @@
  width: 43px;
  height: 43px;
  border-radius: 11px;
- background: #ede4ff;
- color: #5b2bb0;
+ background: var(--accent);
+ color: white;
  flex: none;
 }
 
@@ -127,7 +144,7 @@
  font-weight: 700;
  white-space: nowrap;
 }
-.active {background: #dcf4e9; color: #136647}
+.active {background: #08765a; color: white}
 .inactive {background: #f0edf4; color: #534962}
 
 .openProject {
@@ -135,12 +152,12 @@
  min-height: 38px;
  padding: 7px 12px;
  border-radius: 8px;
- background: #6736cc;
+ background: var(--accent);
  color: #fff;
  font-weight: 650;
  white-space: nowrap;
 }
-.openProject:hover {background: #5426b3}
+.openProject:hover {background: var(--accent-deep)}
 
 .metadata, .metadata > span {
  display: flex;
@@ -164,12 +181,12 @@
 .back {
  margin-bottom: 16px;
  min-height: 36px;
- color: #5529a6;
- background: #f7f1ff;
+ color: var(--accent-deep);
+ background: var(--accent-tint);
  padding: 6px 11px;
 }
 
-.back:hover {background: #efe3ff}
+.back:hover {background: var(--accent-tint)}
 .remove {
  color: #a22242;
  background: #fff1f4;
@@ -197,7 +214,7 @@
 .teamSearch {padding: 16px 24px 0}
 .members {min-width: 740px}
 .members thead th {
- background: #f5f0fc;
+ background: #fff;
  color: #524468;
  font-size: 12px;
  letter-spacing: .04em;
@@ -216,6 +233,7 @@
  text-align: left;
  color: var(--ink);
 }
+.employeeLink > span:last-child {min-width: 0; overflow-wrap: anywhere}
 .employeeLink strong {font-size: 14px}
 .employeeLink:hover strong {color: #5726af; text-decoration: underline}
 .employeeIcon, .rolePill {
@@ -231,7 +249,7 @@
  font-size: 12px;
  font-weight: 700;
 }
-.roleList {display: flex; flex-wrap: wrap; gap: 5px}
+.roleList {display: flex; flex-wrap: wrap; justify-content: center; gap: 5px}
 .rolePill, .assignmentStatus {
  display: inline-flex;
  align-items: center;
@@ -249,7 +267,7 @@
 .assignmentStatus[data-status="Current"] {background: #dcf4e9; color: #136647}
 .assignmentStatus[data-status="Scheduled"] {background: #fff0d7; color: #854b06}
 .assignmentStatus::before {content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor}
-.teamActions {display: flex; flex-wrap: wrap; gap: 6px}
+.teamActions {display: flex; flex-wrap: wrap; justify-content: center; gap: 6px}
 .teamActions :is(.openProject, .remove, .editAssignment) {min-height: 34px; padding: 5px 9px; font-size: 12px}
 .projectTeamActions {flex-wrap: wrap}
 
@@ -259,7 +277,7 @@
  gap: 16px;
 }
 .hoursGrid > :global(.panel) {padding: 22px}
-.hoursGrid > .loggedHours:global(.panel) {color: #2f1664; background: #f8f3ff; border-color: #e0d2f5}
+.hoursGrid > .loggedHours:global(.panel) {color: #2f1664; background: #fff; border-color: #e0d2f5}
 .hoursIcon {
  display: grid;
  place-items: center;
@@ -302,24 +320,28 @@
   gap: 7px 12px;
   padding: 12px;
   margin-bottom: 9px;
-  border: 1px solid #ded6ec;
-  border-radius: 11px;
+  border: 1px solid #c9d3df;
+  border-radius: 10px;
  }
  .directoryTable tbody tr:last-child {margin-bottom: 0}
- .directoryTable tbody tr > :is(th, td) {
+ :global(.workspace) .directory .directoryTable tbody tr > :is(th, td) {
   border: 0;
+  border-radius: 0;
   width: auto;
   padding: 0;
   background: transparent;
  }
- .directoryTable tbody tr:hover {border-color: #b79de7; background: #fcfaff}
- .directoryTable tbody tr:hover > * {background: transparent}
+ :global(.workspace) .directory .directoryTable tbody tr > :is(:first-child,:last-child) {border: 0; border-radius: 0}
+ .directoryTable tbody tr:is(:hover,:focus-within) {border-color: var(--accent); background: #fafaff}
+ :global(.workspace) .directory .directoryTable tbody tr:is(:hover,:focus-within) > :is(th,td) {background: transparent}
  .nameCell {grid-area: name}
  .locationCell {grid-area: location}
  .statusCell {grid-area: status; justify-self: end}
  .memberCell {grid-area: members}
  .actionCell {grid-area: open}
- .locationCell, .memberCell {margin-left: 3px}
+ .locationCell, .memberCell {margin-left: 43px}
+ :global(.workspace) .directory .directoryTable tbody tr > :is(.locationCell,.memberCell) {text-align: left}
+ .locationCell[data-label]::before {content: attr(data-label) ' · '; font-size: 12px; color: var(--muted)}
  .projectIcon {width: 34px; height: 34px}
 }
 
@@ -346,6 +368,6 @@
   grid-template-columns: minmax(6.5rem, 42%) minmax(0, 1fr);
   column-gap: 5px;
  }
- .members td[data-label]::before {content: attr(data-label); color: #504768}
+ .members td[data-label]::before {content: attr(data-label); color: #504768; text-align: left}
  .teamActions {margin-top: 6px}
 }

@@ -1,0 +1,44 @@
+.toolbar {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 16px;
+ margin-bottom: 18px;
+}
+.toolbar strong {font-size: 20px; color: var(--ink)}
+.toolbar p {margin: 3px 0 0; font-size: 13px; color: var(--muted)}
+.year {width: 120px; flex-shrink: 0}
+.upcoming {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ padding: 13px 15px;
+ margin: 0 0 16px;
+ border: 1px solid #c6d8f0;
+ border-radius: 9px;
+ background: #edf4ff;
+ color: #234e91;
+}
+.upcoming svg {flex: none}
+.upcoming div {display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere}
+.upcoming span {font-size: 12px}
+.upcoming strong {font-size: 15px}
+.upcoming time {font-size: 13px; white-space: nowrap; font-weight: 600}
+.tableScroll {
+ overflow: auto;
+ max-height: 44vh;
+ border: 1px solid #c8d2e1;
+ border-radius: 7px;
+}
+.tableScroll table {width: 100%; margin: 0; border-collapse: separate; border-spacing: 0}
+.tableScroll th {position: sticky; top: 0; z-index: 1; background: #dbe3f0; color: #243c52; font-weight: 700}
+.tableScroll th, .tableScroll td {padding: 12px 11px; border-bottom: 1px solid #d6deeb}
+.tableScroll td {background: #fff; color: var(--ink); overflow-wrap: anywhere}
+.tableScroll td:first-child {white-space: nowrap}
+.tableScroll tr:last-child td {border-bottom: 0}
+.note {font-size: 13px; color: var(--muted); margin: 15px 0 0}
+@media(max-width: 520px) {
+ .upcoming {flex-wrap: wrap}
+ .upcoming time {width: 100%; padding-left: 34px}
+ .tableScroll th, .tableScroll td {padding: 10px 8px; font-size: 12px}
+}

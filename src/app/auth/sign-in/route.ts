@@ -1,4 +1,12 @@
 import {NextResponse} from 'next/server';
 import {beginSignIn} from '../../../server/entra';
-import {AppError} from '../../../domain/rules';
-export async function GET(){try{return NextResponse.redirect(await beginSignIn(),{headers:{'Cache-Control':'no-store'}});}catch(e){return NextResponse.json({error:e instanceof AppError?e.message:'Microsoft sign-in is temporarily unavailable.'},{status:e instanceof AppError?e.status:503,headers:{'Cache-Control':'no-store'}})}}
+import {appUrl} from '../../../server/auth';
+import {safeAuthReturn} from '../../../domain/auth-return';
+export async function GET(request:Request){
+ const returnTo=safeAuthReturn(new URL(request.url).searchParams.get('returnTo'));
+ try{return NextResponse.redirect(await beginSignIn(returnTo),{headers:{'Cache-Control':'no-store'}});}
+ catch{
+  const retry=new URL('/auth/retry',appUrl());retry.searchParams.set('reason','unavailable');retry.searchParams.set('returnTo',returnTo);
+  return NextResponse.redirect(retry,{headers:{'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
+ }
+}

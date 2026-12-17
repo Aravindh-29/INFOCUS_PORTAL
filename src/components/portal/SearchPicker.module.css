@@ -21,11 +21,12 @@
  border: 1px solid #d8cce9;
  border-radius: 10px;
  color: #674497;
- background: #fcfaff;
+ background: #fff;
 }
 .searchField:focus-within {border-color: #8b58e5; box-shadow: 0 0 0 3px #8b58e521}
 .searchField > svg {flex: none}
 .searchField > input[type="search"] {
+ outline: none;
  flex: 1;
  min-width: 0;
  padding: 8px 0;
@@ -46,6 +47,27 @@
 }
 .searchField > button:hover {color: #4f22a3}
 .searchField > button[aria-expanded="true"] svg {transform: rotate(180deg)}
+
+.selectTrigger {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ width: 100%;
+ min-height: 44px;
+ padding: 8px 12px;
+ border: 1px solid #d8cce9;
+ border-radius: 10px;
+ background: #fff;
+ color: var(--ink);
+ text-align: left;
+}
+.selectTrigger:focus-visible,
+.selectTrigger[aria-expanded="true"] {border-color: #8b58e5; box-shadow: 0 0 0 3px #8b58e521}
+.selectTrigger svg {flex: none; color: #674497}
+.selectTrigger[aria-expanded="true"] svg {transform: rotate(180deg)}
+.picker[data-invalid] legend {color: #b42336}
+.picker[data-invalid] :is(.selectTrigger,.searchField) {border-color: #dc3545; color: #b42336; background: #fff5f6}
 
 .results {
  position: fixed;
@@ -94,8 +116,11 @@
 }
 .personRow:hover {background: #f8f4ff}
 .personRow:has(input:checked),
-.personRow[aria-pressed="true"] {background: #eee5ff}
+.personRow[aria-pressed="true"] {background: var(--accent-tint)}
 .personRow:focus-within {outline: 2px solid #8b58e5; outline-offset: -2px}
+.optionList .personRow {min-height: 40px; padding: 8px 11px}
+.optionList .identity strong {font-weight: 500}
+.optionList .personRow[aria-pressed="true"] strong {font-weight: 700}
 .personRow input[type="checkbox"] {flex: none; margin: 0; cursor: pointer}
 .avatar {
  flex: 0 0 35px;
@@ -103,7 +128,7 @@
  display: grid;
  place-items: center;
  border-radius: 50%;
- background: #ede4ff;
+ background: var(--accent-tint);
  color: #5e2db1;
  font-size: 12px;
  font-weight: 750;
@@ -122,16 +147,16 @@
  flex: none;
  padding: 9px 11px;
  border-top: 1px solid #eee9f4;
- background: #fcfaff;
+ background: #fff;
 }
 .done {
- background: #6736cc;
+ background: var(--accent);
  color: #fff;
  border-radius: 7px;
  padding: 5px 10px;
  font-weight: 650;
 }
-.done:hover {background: #5426b3}
+.done:hover {background: var(--accent-deep)}
 
 .selection {margin: 9px 0 0; color: #5b4278; font-size: 13px}
 .chips {

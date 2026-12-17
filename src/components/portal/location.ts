@@ -1,4 +1,4 @@
-export type ViewDetails={project?:string;staffing?:string;date?:string;employee?:string;people?:string};
+export type ViewDetails={company?:string;project?:string;staffing?:string;date?:string;employee?:string;people?:string};
 export const timesheetReportsView='Timesheet Reports';
 
 export function openPortalView(section:string,view:string,details:ViewDetails={},returnToParent=false){

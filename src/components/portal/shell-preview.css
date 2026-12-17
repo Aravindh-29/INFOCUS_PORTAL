@@ -1,7 +1,32 @@
 /* Reversible shell appearance preview. Page content and workflows are unchanged. */
-.shell-preview.portal-navigation{background:transparent}
-.shell-preview.portal-navigation .topbar{margin-left:0;height:88px;padding:18px 30px 18px 28px;border:0;background:transparent;box-shadow:none;backdrop-filter:none;position:relative;z-index:42;gap:24px}
-.shell-preview .portal-header-brand{display:flex;flex-direction:column;flex-shrink:0;width:176px;margin-right:0}
+.shell-preview.portal-navigation{background:transparent;--portal-logo-width:176px;--portal-logo-inset:28px}
+.shell-preview.portal-navigation .topbar{margin-left:0;height:88px;padding:18px 30px 18px var(--portal-logo-inset);border:0;background:transparent;box-shadow:none;backdrop-filter:none;position:relative;z-index:42;gap:24px}
+.shell-preview .portal-header-brand{display:flex;flex-direction:column;flex-shrink:0;width:var(--portal-logo-width);margin-right:0}
+
+@media (min-width: 701px) {
+ .shell-preview.portal-navigation:not(.sidebar-collapsed) {
+  --portal-sidebar-width: calc(var(--portal-logo-inset) + var(--portal-logo-width));
+ }
+ .shell-preview:not(.sidebar-collapsed) .portal-sidebar-nav {padding-inline: 7px}
+ .shell-preview:not(.sidebar-collapsed) .portal-nav-group-button {
+  padding-inline: 9px;
+  gap: 9px;
+  font-size: 14px;
+ }
+ .shell-preview:not(.sidebar-collapsed) .portal-nav-group-label > small {font-size: 12px}
+ .shell-preview:not(.sidebar-collapsed) .portal-nav-children {padding-left: 5px}
+ .shell-preview:not(.sidebar-collapsed) .portal-nav-item {
+  padding-inline: 8px;
+  gap: 8px;
+  font-size: 13px;
+  white-space: normal;
+ }
+}
+@media (min-width: 701px) and (max-width: 950px) {
+ .shell-preview:not(.sidebar-collapsed) .portal-sidebar-nav {padding-inline: 5px}
+ .shell-preview:not(.sidebar-collapsed) .portal-nav-group-button {padding-inline: 6px; gap: 6px; font-size: 13px}
+ .shell-preview:not(.sidebar-collapsed) .portal-nav-group-label {overflow-wrap: anywhere}
+}
 .shell-preview .portal-header-brand>span{font-size:14px;letter-spacing:.2px;margin-top:4px;color:#6020c1}
 .shell-preview .portal-workspace-header{flex:1}
 .shell-preview .portal-workspace-header>.icon-button{color:#655477}
@@ -33,12 +58,12 @@
 .portal-profile-environment{display:flex;align-items:center;gap:8px;padding:9px 10px;color:#51415e;font-size:13px}
 .portal-profile-dropdown button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 10px;background:transparent;border:0;border-radius:7px;font:inherit;font-size:14px;color:#4b256e;cursor:pointer}
 .portal-profile-dropdown button:hover{background:#f4eefb}
-@media(max-width:950px) and (min-width:701px){.shell-preview .portal-header-brand{width:158px}.shell-preview.portal-navigation .topbar{padding-left:21px}}
+@media(max-width:950px) and (min-width:701px){.shell-preview.portal-navigation{--portal-logo-width:158px;--portal-logo-inset:21px}}
 @media(max-width:700px){.shell-preview.portal-navigation .topbar{height:68px;padding:14px 16px;gap:12px}.shell-preview .portal-header-brand{width:130px}.shell-preview .portal-header-brand>span{font-size:11px}.shell-preview .portal-workspace-header{flex:0}.shell-preview .topbar-right{margin-left:auto}.shell-preview .portal-profile-menu>summary{padding:0;gap:5px}.shell-preview .portal-profile-menu .avatar{width:40px;height:40px;font-size:13px}.shell-preview .portal-profile-menu .identity{display:none}.shell-preview .portal-profile-menu>summary>svg{width:15px;margin-left:1px}.shell-preview .portal-sidebar{top:0;background:#f2edfc;z-index:55}.shell-preview .portal-sidebar-brand{display:flex;border:0}.shell-preview.portal-navigation .main{min-height:calc(100vh - 68px);padding-top:18px}.shell-preview .portal-profile-dropdown{min-width:200px}}
 /* Keep navigation stationary while page content scrolls underneath it. */
 .shell-preview.portal-navigation{height:100dvh;overflow:hidden}.shell-preview.portal-navigation .topbar{position:fixed;inset:0 0 auto 0;width:100%;height:88px;background:transparent;z-index:42}
-.shell-preview.portal-navigation .main{position:fixed;inset:88px 0 0 0;padding-top:24px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-@media(max-width:700px){.shell-preview.portal-navigation .topbar{height:68px}.shell-preview.portal-navigation .main{top:68px;padding-top:18px;min-height:0}}
+.shell-preview.portal-navigation .main{position:fixed;inset:88px 0 0 0;padding:24px 14px 0 0;margin-left:calc(var(--portal-sidebar-width) + 12px);max-width:none;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:700px){.shell-preview.portal-navigation .topbar{height:68px}.shell-preview.portal-navigation .main{top:68px;margin-left:0;padding:18px 10px 0;min-height:0}}
 
 /* Dialogs render at document level, above the fixed header and sidebar. */
 .modal-backdrop{z-index:1000}
@@ -65,9 +90,11 @@
 @supports selector(::-webkit-scrollbar){.portal-navigation,.portal-navigation *,.modal-backdrop,.modal-backdrop *{scrollbar-width:auto;scrollbar-color:auto}}
 
 /* Welcome and calendar date in the fixed portal header. */
-.shell-preview .portal-header-greeting{display:flex;min-width:0;flex-direction:column;gap:3px;line-height:1.2}
-.shell-preview .portal-header-greeting strong{color:#5827a7;font-size:clamp(20px,1.85vw,28px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.shell-preview .portal-header-greeting span{color:#704a95;font-size:16px;white-space:nowrap}
+@font-face{font-family:Infocus Brand;src:url('/brand/houschkapro-medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Infocus Brand;src:url('/brand/houschkapro-demibold.woff2') format('woff2');font-weight:600;font-display:swap}
+.shell-preview .portal-header-greeting{display:flex;min-width:0;flex-direction:column;gap:3px;line-height:1.2;font-family:"Infocus Brand",Bahnschrift,"Arial Narrow","Segoe UI",sans-serif}
+.shell-preview .portal-header-greeting strong{color:var(--accent-deep);font-size:clamp(20px,1.85vw,28px);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}
+.shell-preview .portal-header-greeting span{color:#704a95;font-size:16px;font-weight:500;white-space:nowrap}
 .shell-preview .portal-header-date{display:flex;align-items:center;gap:10px;margin-right:14px;color:#523b6c;font-size:14px;white-space:nowrap}
 .shell-preview .portal-header-date-short{display:none}
 @media(max-width:950px){
@@ -92,13 +119,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portal-header-greeting > strong,
-  .portal-header-greeting > span {
+  .portal-header-greeting[data-ready="true"] > strong,
+  .portal-header-greeting[data-ready="true"] > span {
     width: fit-content;
     max-width: 100%;
-    animation: portal-greeting-type 650ms steps(var(--greeting-steps, 12), end) both;
+    animation: portal-greeting-type 900ms steps(var(--greeting-steps, 12), end) both;
   }
-  .portal-header-greeting > span {animation-delay: 680ms}
+  .portal-header-greeting[data-ready="true"] > span {animation-duration: 650ms;animation-delay: 930ms}
 }
 @keyframes portal-greeting-type {
   from {clip-path: inset(0 100% 0 0)}

@@ -46,6 +46,13 @@ test('tenant change keeps only setup Admin, clears workflow data and blocks old 
   await db.query("INSERT INTO login_transactions(state_hash,browser_hash,verifier,nonce,expires_at) VALUES('s','b','v','n',now()+interval '1 hour')");
   const body={confirmation:'CHANGE TENANT',tenant,password};
   assert.equal((await tenantResetPreview(actor)).users,2);
+  await db.query('UPDATE local_credentials SET must_change_password=true WHERE employee_id=$1',[keep]);
+  assert.equal((await tenantResetPreview(actor)).setupAdminReady,false);
+  await assert.rejects(resetTenant(actor,body),{status:403});
+  await db.query('UPDATE local_credentials SET must_change_password=false WHERE employee_id=$1',[keep]);
+  await db.query("UPDATE employees SET employment_status='Inactive' WHERE id=$1",[oldAdmin]);
+  await assert.rejects(resetTenant(actor,body),{status:403});
+  await db.query("UPDATE employees SET employment_status='Active' WHERE id=$1",[oldAdmin]);
   await assert.rejects(resetTenant({...actor,roles:['Employee']},body),/Administrator/);
   await assert.rejects(resetTenant(actor,{...body,confirmation:'yes'}));
   await assert.rejects(resetTenant(actor,{...body,password:'wrong'}),/incorrect/);

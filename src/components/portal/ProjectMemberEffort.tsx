@@ -31,7 +31,6 @@ export default function ProjectMemberEffort({project,member,back}:{project:Proje
   <button type="button" className={styles.back} onClick={back}><ArrowLeft size={17}/>Back to project team</button>
   <header className="page-heading">
    <div>
-    <span className="eyebrow">PROJECT TEAM / EMPLOYEE HOURS</span>
     <h1>{member.employee_name}</h1>
     <p>{project.name}{member.employee_email&&' · '+member.employee_email}</p>
    </div>

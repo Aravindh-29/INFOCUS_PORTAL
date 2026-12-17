@@ -13,7 +13,7 @@ export async function tenantResetPreview(actor:Actor){
   (SELECT count(*)::int FROM leave_requests) AS leaves,
   EXISTS(SELECT 1 FROM employees e JOIN local_credentials c ON c.employee_id=e.id
     WHERE e.auth_source='local' AND lower(e.email)=$1 AND c.login_email=$1
-    AND e.employment_status='Active' AND 'Admin'=ANY(e.roles)) AS "setupAdminReady"`,[setupAdminEmail]);
+    AND e.employment_status='Active' AND 'Admin'=ANY(e.roles) AND NOT c.must_change_password) AS "setupAdminReady"`,[setupAdminEmail]);
  return {...result.rows[0],tenant:connection()?.tenant??null};
 }
 
@@ -35,16 +35,21 @@ export async function resetTenant(actor:Actor,input:unknown){
    if(!lock.rows[0].ok)throw new AppError('Directory sync or mail delivery is running. Wait for it to finish and try again.',409);
   }
   await db.query("SELECT pg_advisory_xact_lock(hashtext('infocus-access-management'))");
+  const viewer=await db.query("SELECT id FROM employees WHERE id=$1 AND employment_status='Active' AND 'Admin'=ANY(roles) FOR SHARE",[actor.id]);
+  if(!viewer.rowCount)throw new AppError('Active administrator access is required to change tenancy.',403);
   const tenant=connection()?.tenant??null;
   if(body.tenant!==tenant)throw new AppError('The tenant changed. Reload the confirmation before continuing.',409);
   const setup=(await db.query(`SELECT e.id,c.password_hash FROM employees e JOIN local_credentials c ON c.employee_id=e.id
-   WHERE e.auth_source='local' AND lower(e.email)=$1 AND c.login_email=$1 AND e.employment_status='Active' AND 'Admin'=ANY(e.roles)
+   WHERE e.auth_source='local' AND lower(e.email)=$1 AND c.login_email=$1 AND e.employment_status='Active' AND 'Admin'=ANY(e.roles) AND NOT c.must_change_password
    FOR UPDATE OF e,c`,[setupAdminEmail])).rows[0];
-  if(!setup)throw new AppError('Create and activate the local setup Admin using db:bootstrap before changing tenancy.');
+  if(!setup)throw new AppError('An active setup Admin with a completed password setup is required before changing tenancy.',403);
   if(!await verifyPassword(body.password,setup.password_hash))throw new AppError('The setup Admin password is incorrect.',403);
   const count=(await db.query('SELECT count(*)::int AS count FROM employees WHERE id<>$1',[setup.id])).rows[0].count;
   await db.query("UPDATE mailbox_settings SET enabled=false,sender='',enabled_at=NULL,updated_at=now() WHERE id=1");
   await db.query('DELETE FROM mail_outbox');
+  await db.query('DELETE FROM employee_client_contacts');
+  await db.query('DELETE FROM wfh_requests');
+  await db.query('DELETE FROM wfh_approvers');
   await db.query('DELETE FROM notifications');
   await db.query('DELETE FROM leave_ledger');
   await db.query('DELETE FROM leave_requests');

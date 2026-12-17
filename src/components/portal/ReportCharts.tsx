@@ -2,7 +2,9 @@
 
 import {useEffect,useId,useMemo,useRef,useState,type CSSProperties,type KeyboardEvent,type ReactNode} from 'react';
 import {Activity,CalendarCheck,CalendarDays,ChartColumn,Clock3,Rows3,UsersRound,type LucideIcon} from 'lucide-react';
-import {identityColor} from './report-colors';
+import {identityColor,reportProjectColors} from './report-colors';
+import type {Kind,TableChartGroup} from '../../domain/report-table';
+import type {Workspace} from './types';
 import type {leaveReports} from '../../server/leave-reports';
 import styles from './ReportCharts.module.css';
 
@@ -177,8 +179,8 @@ function CategoryShare({total:sum,rows,colors,labels}:{total:number;rows:Group[]
  const [active,setActive]=useState<string|null>(null);
  const leading=rows.slice(0,5);
  const remaining=sum-leading.reduce((sum,project)=>sum+project.hours,0);
- const segments=leading.map(project=>({name:project.name,value:project.hours,color:colors.get(project.id)??identityColor(project.id)}));
- if(remaining>.0001)segments.push({name:labels.other,value:remaining,color:'#64748b'});
+ const segments=leading.map(project=>({id:project.id,name:project.name,value:project.hours,color:colors.get(project.id)??identityColor(project.id)}));
+ if(remaining>.0001)segments.push({id:'other-categories',name:labels.other,value:remaining,color:'rgb(192, 38, 211)'});
  const hasMultiple=segments.filter(item=>item.value>0).length>1;
  let start=0;
  const arcs=segments.map(item=>{
@@ -197,8 +199,8 @@ function CategoryShare({total:sum,rows,colors,labels}:{total:number;rows:Group[]
      <defs><mask id={mask}><circle className={styles.sweep} cx="90" cy="90" r="68.5" fill="none" stroke="white" strokeWidth="31"
       pathLength="100" strokeDasharray="100 100" transform="rotate(-90 90 90)"/></mask></defs>
      <circle cx="90" cy="90" r="68.5" fill="none" stroke={sum?'white':'#e7edf4'} strokeWidth="27"/>
-     <g mask={'url(#'+mask+')'}>{arcs.filter(a=>a.size>0).map(a=><circle key={a.name} className={styles.slice} cx="90" cy="90" r="68.5" fill="none" stroke={a.color} strokeWidth="27"
-      onPointerEnter={()=>setActive(a.name)} opacity={active&&active!==a.name?0.36:1}
+     <g mask={'url(#'+mask+')'}>{arcs.filter(a=>a.size>0).map(a=><circle key={a.id} className={styles.slice} cx="90" cy="90" r="68.5" fill="none" stroke={a.color} strokeWidth="27"
+      onPointerEnter={()=>setActive(a.id)} opacity={active&&active!==a.id?0.36:1}
       pathLength="100" strokeDasharray={a.length+' '+(100-a.length)} strokeDashoffset={-a.offset} transform="rotate(-90 90 90)">
        <title>{a.name} · {amount(a.value,labels)} ({pct(a.value,sum)})</title>
       </circle>)}</g>
@@ -206,8 +208,8 @@ function CategoryShare({total:sum,rows,colors,labels}:{total:number;rows:Group[]
     <div><strong>{total.length>9?axisNumbers.format(sum):total}</strong><span>{labels.total}</span></div>
    </div>
    {!segments.length&&<p>{labels.empty}</p>}
-   <ul className={styles.ringLegend}>{arcs.map(item=><li key={item.name} tabIndex={0} data-active={active===item.name}
-    onFocus={()=>setActive(item.name)} onBlur={()=>setActive(null)} onPointerEnter={()=>setActive(item.name)} onPointerLeave={()=>setActive(null)}>
+   <ul className={styles.ringLegend}>{arcs.map(item=><li key={item.id} tabIndex={0} data-active={active===item.id}
+    onFocus={()=>setActive(item.id)} onBlur={()=>setActive(null)} onPointerEnter={()=>setActive(item.id)} onPointerLeave={()=>setActive(null)}>
     <span><i style={{background:item.color}}/>{item.name}</span><span className={styles.legendValue}><strong>{amount(item.value,labels)}</strong> ({shares.format(sum?item.value/sum:0)})</span>
    </li>)}</ul>
   </div>
@@ -240,14 +242,30 @@ function CategoryBars({rows,colors,labels}:{rows:Group[];colors:Map<string,strin
  </div>;
 }
 
-function CategoryChart({report,colors,replay,labels}:{report:EffortChartData;colors:Map<string,string>;replay:number;labels:ChartLabels}){
- const rows=report.byProject.slice(0,12);
- const count=report.summary.projectCount;
+function CategoryChart({groups,count,colors,replay,labels}:{groups:Group[];count:number;colors:Map<string,string>;replay:number;labels:ChartLabels}){
+ const rows=groups.slice(0,12);
  return <section className={styles.panel} aria-label={labels.bar}>
   <header className={styles.chartHead}><div><h2>{labels.bar}</h2><p>{labels.measure}{count>rows.length?' · Top '+rows.length+' of '+counts.format(count):''}</p></div>
   </header>
   {rows.some(row=>row.hours>0)?<CategoryBars key={replay} rows={rows} colors={colors} labels={labels}/>:<div className={styles.empty}><ChartColumn size={24} aria-hidden="true"/>{labels.empty}</div>}
  </section>;
+}
+
+export function TableReportCharts({kind,chart,data}:{kind:Kind;chart:{byEmployee:TableChartGroup[];share:TableChartGroup[];total:number};data:Workspace}){
+ const time=kind==='time';
+ const labels:ChartLabels=time?{...chartLabels.time,bar:'Hours by employee',share:'Share of hours by project'}:
+  kind==='leave'?{...chartLabels.leave,bar:'Leave days by employee'}:
+  {...chartLabels.leave,bar:'WFH request days by employee',share:'WFH request days by status',total:'Request days',measure:'Days in period',empty:'No WFH request days for this selection.',other:'Other statuses'};
+ const employeeColors=useMemo(()=>reportProjectColors(data.people.map(person=>({id:person.id,name:person.display_name}))),[data.people]);
+ const projectColors=useMemo(()=>reportProjectColors(data.projects),[data.projects]);
+ const statusColors=new Map([['Approved','#168269'],['Pending','#d99019'],['Rejected','#cd4564'],['Declined','#cd4564'],['Cancelled','#64748b']]);
+ const groups=(values:TableChartGroup[])=>values.map(({id,name,value})=>({id,name,hours:value}));
+ return <div className={styles.dashboard} aria-label="Filtered report charts">
+  <div className={styles.charts}>
+   <CategoryChart key={JSON.stringify(chart.byEmployee)} groups={groups(chart.byEmployee)} count={chart.byEmployee.length} colors={employeeColors} replay={0} labels={labels}/>
+   <CategoryShare key={JSON.stringify(chart.share)} total={chart.total} rows={groups(chart.share)} colors={time?projectColors:statusColors} labels={labels}/>
+  </div>
+ </div>;
 }
 
 export function ReportCharts({report,colors,replay=0}:{report:ChartReport;colors:Map<string,string>;replay?:number}){
@@ -291,12 +309,26 @@ export function EffortCharts({report,trend,colors,metrics,replay=0,mode='time',s
  mode?:keyof typeof chartLabels;shareRows?:Group[];shareColors?:Map<string,string>;
 }){
  const labels=chartLabels[mode];
- return <div className={styles.dashboard}>
+ return <div className={styles.dashboard} data-dashboard={mode}>
   <div className={styles.metrics} aria-label={mode==='leave'?'Filtered leave totals':'Filtered effort totals'}>{metrics}</div>
+  {mode==='leave'&&<CategoryRanking rows={report.byProject} colors={colors}/>}
   <div className={styles.charts}>
-   <CategoryChart report={report} colors={colors} replay={replay} labels={labels}/>
+   <Trend key={replay} trend={trend} from={report.from} to={report.to} labels={labels}/>
    <CategoryShare key={replay} total={report.summary.hours} rows={shareRows} colors={shareColors} labels={labels}/>
   </div>
-  <Trend key={replay} trend={trend} from={report.from} to={report.to} labels={labels}/>
+  {mode==='time'&&<CategoryChart groups={report.byProject} count={report.summary.projectCount} colors={colors} replay={replay} labels={labels}/>}
  </div>;
+}
+
+function CategoryRanking({rows,colors}:{rows:Group[];colors:Map<string,string>}) {
+ const ranked=[...rows].sort((first,second)=>second.hours-first.hours);
+ const peak=ranked[0]?.hours||1;
+ return <section className={styles.panel} aria-label="Days by leave type">
+  <header className={styles.chartHead}><h2>Days by leave type</h2></header>
+  {ranked.length===0?<p className={styles.empty}>No leave days for this selection.</p>:
+   <ol className="leave-ranking">{ranked.map(row=><li key={row.id}>
+    <div><span>{row.name}</span><strong>{counts.format(row.hours)} {row.hours===1?'day':'days'}</strong></div>
+    <div className="rank-track" aria-hidden="true"><i style={{width:(100*row.hours/peak)+'%',background:colors.get(row.id)}}/></div>
+   </li>)}</ol>}
+ </section>;
 }

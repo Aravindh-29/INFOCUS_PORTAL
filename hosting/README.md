@@ -1,6 +1,6 @@
 # Three-step Ubuntu hosting
 
-Run from the cloned portal folder using any Linux login on Ubuntu/Debian. No Nginx or certificate is needed for this temporary IP test. The scripts use the checkout's current path; the username does not need to be `ubuntu`.
+Run from the cloned portal folder using any Linux login on Ubuntu/Debian. The default configuration binds the portal to loopback behind an HTTPS reverse proxy. The scripts use the checkout's current path; the username does not need to be `ubuntu`.
 
 - Normal user: run with `bash` or `sudo bash`. The scripts request sudo privileges when needed and run the application as that user.
 - Root login: run with `bash` without sudo. The scripts create a dedicated non-root `infocus` service account automatically.
@@ -17,7 +17,7 @@ nano .env.local
 
 Installs Node.js 24, npm, Git, compiler tools, and the locked application libraries. React and Next.js are installed by npm. Creates .env.local only if missing, with owner-only permissions.
 
-Fill APP_URL (http://YOUR_PUBLIC_IP:3200), BOOTSTRAP_ADMIN_USERNAME, DB_NAME, DB_USER and DB_PASSWORD in this ONE file. Leave BOOTSTRAP_ADMIN_PASSWORD blank to create a NEW account with the initial password `Admin@123`, or provide your own initial password. The default password requires a change at first login before any application data can be accessed. Keep HOST=0.0.0.0 and PORT=3200. If using an existing .env.local, copy the missing variable names from hosting/.env.example. Quote passwords containing # or spaces. Use a separate database and port for each application.
+Set APP_URL to the public HTTPS origin, plus BOOTSTRAP_ADMIN_USERNAME, DB_NAME, DB_USER and DB_PASSWORD. A fresh install also requires a unique BOOTSTRAP_ADMIN_PASSWORD of 12–200 characters. For production, keep HOST=127.0.0.1, PORT=3200 and ALLOW_INSECURE_HTTP_LOGIN=false. If using an existing .env.local, copy the missing variable names from hosting/.env.example. Quote passwords containing # or spaces. Use a separate database and port for each application.
 
 ## 2. Install PostgreSQL and apply schema
 
@@ -39,9 +39,9 @@ sudo bash "hosting/step_3_create_application_services.sh"
 
 Builds the app and installs infocus-portal and infocus-worker systemd services. They start after VM reboot and restart after crashes. Port 3200 is for INFOCUS; SERV-IT can continue on 5000.
 
-Allow TCP 3200 from YOUR IP in the AWS security group (and UFW if enabled), then open the APP_URL and log in. Do not expose PostgreSQL port 5432.
+Configure the HTTPS reverse proxy to forward to the loopback application port. Open your HTTPS APP_URL and log in. Keep application and database ports private.
 
-ALLOW_INSECURE_HTTP_LOGIN=true is an explicit testing option: HTTP sends credentials and sessions without encryption. Restrict access to your IP. With HTTPS later, set APP_URL to your HTTPS domain, ALLOW_INSECURE_HTTP_LOGIN=false and HOST=127.0.0.1, rerun step 3 and close public port 3200. Enabling SSO always disables local password login.
+For a temporary IP-only test, explicitly configure the HTTP APP_URL, HOST=0.0.0.0 and ALLOW_INSECURE_HTTP_LOGIN=true, restrict the port to the tester’s IP, then restore the production values before rollout. Enabling SSO always disables local password login.
 
 ## Checks
 

@@ -1,10 +1,12 @@
 'use client';
 import EmployeeEmail from './EmployeeEmail';
+import EmployeeLeaveDetails from './EmployeeLeaveDetails';
+import EmployeeWfhDetails from './EmployeeWfhDetails';
 
-import {useEffect,useRef,type ReactNode} from 'react';
-import {ArrowDownUp,ArrowLeft,ArrowRight,BriefcaseBusiness,Building2,CalendarDays,GitBranch,IdCard,Pencil,Plus,Search,ShieldCheck,UserCheck,UsersRound} from 'lucide-react';
+import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
+import {ArrowDownUp,ArrowLeft,ArrowRight,BriefcaseBusiness,Building2,CalendarDays,ChevronDown,GitBranch,IdCard,Maximize2,Minimize2,Pencil,Plus,RefreshCw,RotateCcw,Search,ShieldCheck,SlidersHorizontal,UserCheck,UsersRound} from 'lucide-react';
 import {localToday} from '@/domain/policy';
-import {dateLabel,type Assignment,type Person,type Workspace} from './types';
+import {applicationRoleOptions,dateLabel,type Assignment,type Person,type Project,type Workspace} from './types';
 import {Empty,Panel} from './ui';
 import SearchPicker from './SearchPicker';
 import styles from './EmployeeDirectory.module.css';
@@ -47,90 +49,232 @@ const roleLabel=(role:string)=>role==='Approver'?'Manager / Approver':role;
 function Status({label}:{label:string}){
  return <span className={styles.status} data-status={label}>{label}</span>;
 }
-function SummaryCard({label,value,tone,children}:{label:string;value:number;tone:string;children:ReactNode}){
+function SummaryCard({label,value,tone,detail,children}:{label:string;value:number;tone:string;detail:string;children:ReactNode}){
  return <Panel><div className={styles.statContent} data-tone={tone}>
-  <span className={styles.statIcon} aria-hidden="true">{children}</span><div><span>{label}</span><strong>{value}</strong></div>
+  <span className={styles.statIcon} aria-hidden="true">{children}</span><div><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>
  </div></Panel>;
+}
+
+function CurrentProjects({projects,employeeName}:{projects:Project[];employeeName:string}){
+ const id=useId();
+ const trigger=useRef<HTMLButtonElement>(null);
+ const popup=useRef<HTMLDivElement>(null);
+ const [open,setOpen]=useState(false);
+
+ function position(){
+  const anchor=trigger.current,card=popup.current;
+  if(!anchor||!card||!card.matches(':popover-open'))return;
+  const rect=anchor.getBoundingClientRect();
+  const viewport=window.visualViewport;
+  const left=viewport?.offsetLeft??0,top=viewport?.offsetTop??0;
+  const right=left+(viewport?.width??window.innerWidth),bottom=top+(viewport?.height??window.innerHeight);
+  const above=rect.top-top-12,below=bottom-rect.bottom-12;
+  card.style.maxHeight=Math.min(360,Math.max(above,below))+'px';
+  const upwards=below<card.offsetHeight&&above>below;
+  card.style.left=Math.max(left+8,Math.min(rect.left,right-card.offsetWidth-8))+'px';
+  card.style.top=(upwards?rect.top-card.offsetHeight-6:rect.bottom+6)+'px';
+ }
+
+ useEffect(()=>{
+  if(!open)return;
+  function closeOnScroll(event:Event){
+   const card=popup.current;
+   if(event.target instanceof Node&&card?.contains(event.target))return;
+   if(card?.matches(':popover-open'))card.hidePopover();
+  }
+  window.addEventListener('scroll',closeOnScroll,true);
+  window.addEventListener('resize',position);
+  window.visualViewport?.addEventListener('resize',position);
+  return ()=>{
+   window.removeEventListener('scroll',closeOnScroll,true);
+   window.removeEventListener('resize',position);
+   window.visualViewport?.removeEventListener('resize',position);
+  };
+ },[open]);
+
+ if(!projects.length)return <span className={styles.muted}>Unassigned</span>;
+ const count=projects.length;
+ const label=`${count} ${count===1?'project':'projects'}`;
+ return <>
+  <button type="button" ref={trigger} className={styles.projectTrigger} aria-expanded={open} aria-controls={id}
+   aria-label={`View ${label} for ${employeeName}`} popoverTarget={id} popoverTargetAction="toggle">
+   <BriefcaseBusiness size={16} aria-hidden="true"/><span>{label}</span><ChevronDown size={16} aria-hidden="true"/></button>
+  <div id={id} ref={popup} popover="auto" className={styles.projectPopover} role="region" aria-label={`${employeeName} current projects`}
+   onToggle={event=>{if(event.newState==='open')position();setOpen(event.newState==='open')}}>
+   <header><div><strong>Current projects</strong><small>{employeeName}</small></div><span>{label}</span></header>
+   <ul>{projects.map(project=><li key={project.id}>
+    <span className={styles.projectListIcon}><BriefcaseBusiness size={17} aria-hidden="true"/></span>
+    <div><strong>{project.name}</strong>{project.company_name&&<small>{project.company_name}</small>}</div>
+   </li>)}</ul>
+  </div>
+ </>;
 }
 
 type DirectoryProps={data:Workspace;filters:Filters;update:(changes:DirectoryChanges)=>void;onOpen:(person:Person)=>void};
 
+function useDirectoryPaging<T>(rows:T[],filters:Filters){
+ const [requestedPage,setPage]=useState(1);
+ const [pageSize,setSize]=useState(25);
+ const [horizontalOverflow,setHorizontalOverflow]=useState(true);
+ const filterKey=JSON.stringify(filters);
+ const pageCount=Math.max(1,Math.ceil(rows.length/pageSize));
+ const page=Math.min(requestedPage,pageCount);
+ const scrollRef=useRef<HTMLDivElement>(null);
+ const pageNavigation=useRef(false);
+ useEffect(()=>setPage(1),[filterKey]);
+ useEffect(()=>setPage(current=>Math.min(current,pageCount)),[pageCount]);
+ useEffect(()=>{
+  if(pageNavigation.current){
+   pageNavigation.current=false;
+   scrollRef.current?.parentElement?.scrollIntoView({block:'start'});
+  }
+ },[page,pageSize]);
+ useEffect(()=>{
+  const region=scrollRef.current;
+  const table=region?.querySelector('table');
+  if(!region||!table)return;
+  function measure(){if(region&&table)setHorizontalOverflow(table.getBoundingClientRect().width>region.clientWidth+1)}
+  measure();
+  const observer=new ResizeObserver(measure);
+  observer.observe(region);
+  observer.observe(table);
+  return ()=>observer.disconnect();
+ },[rows.length,page,pageSize]);
+ return {page,pageSize,pageCount,setPage:(next:number)=>{pageNavigation.current=true;setPage(next)},
+  setPageSize:(size:number)=>{pageNavigation.current=true;setSize(size);setPage(1)},scrollRef,horizontalOverflow,
+  pageRows:rows.slice((page-1)*pageSize,page*pageSize)};
+}
+
+function DirectoryPager({matched,total,label,page,pageSize,pageCount,setPage,setPageSize}:{
+ matched:number;total:number;label:string;page:number;pageSize:number;pageCount:number;setPage:(page:number)=>void;setPageSize:(size:number)=>void;
+}){
+ const first=matched?(page-1)*pageSize+1:0;
+ const last=Math.min(page*pageSize,matched);
+ const range=first===last?String(first):`${first}–${last}`;
+ return <footer className={styles.directoryFooter}>
+  <span>Showing {range} of {matched} {matched===1?label.slice(0,-1):label}{matched!==total?` (${total} total)`:''}</span>
+  <div className={styles.pagerControls}>
+   <label>Rows per page <select aria-label="Rows per page" value={pageSize} onChange={event=>setPageSize(Number(event.target.value))}>
+    {[5,10,20,25,50,100].map(size=><option key={size} value={size}>{size}</option>)}
+   </select></label>
+   <button type="button" className="secondary" disabled={page<=1} onClick={()=>setPage(page-1)}>Previous</button>
+   <span>Page {page} of {pageCount}</span>
+   <button type="button" className="secondary" disabled={page>=pageCount} onClick={()=>setPage(page+1)}>Next</button>
+  </div>
+ </footer>;
+}
+
+function DirectoryHeaderActions({count,expanded,onToggle}:{count:number;expanded:boolean;onToggle:()=>void}){
+ return <div className={styles.directoryHeaderActions}>
+  <span className={styles.count} role="status">{count} {count===1?'result':'results'}</span>
+  <button type="button" className={`secondary ${styles.expandTable}`} title={expanded?'Show summary cards and filters':'Use the full page height for the table'} aria-pressed={expanded} onClick={onToggle}>
+   {expanded?<Minimize2 size={15} aria-hidden="true"/>:<Maximize2 size={15} aria-hidden="true"/>}{expanded?'Restore view':'Expand table'}
+  </button>
+ </div>;
+}
+
+function SummaryToggle({expanded,onToggle}:{expanded:boolean;onToggle:()=>void}){
+ return <button type="button" className="secondary" aria-expanded={expanded} onClick={onToggle}>
+  <ChevronDown size={17} aria-hidden="true" style={{transform:expanded?'rotate(180deg)':undefined}}/>{expanded?'Hide summary':'Show summary'}
+ </button>;
+}
+
 export function UsersAccess({data,filters,update,onOpen,onHierarchy,create,refresh,refreshing}:DirectoryProps&{onHierarchy:(person:Person)=>void;create:()=>void;refresh:()=>void;refreshing:boolean}){
+ const [expanded,setExpanded]=useState(false);
+ const [showSummary,setShowSummary]=useState(true);
  const hierarchy=new Map(data.hierarchy.map(item=>[item.employee_id,item]));
  const departments=[...new Set(data.people.map(person=>person.department).filter(Boolean))].sort(collator.compare);
- const roles=[...new Set(data.people.flatMap(person=>person.roles))].sort(collator.compare);
+ const rolesInUse=new Set(data.people.flatMap(person=>person.roles)).size;
+ const definedHierarchies=data.people.filter(person=>hierarchy.get(person.id)?.defined).length;
+ const hasFilters=!!(filters.query||filters.role||filters.status||filters.department||filters.hierarchy);
  const query=filters.query.trim().toLowerCase();
  const users=data.people.filter(person=>{
   const defined=hierarchy.get(person.id)?.defined??false;
-  return [person.display_name,person.employee_number,person.email,person.department,...person.roles.map(roleLabel)]
+  return [person.display_name,person.employee_number,person.email]
    .some(value=>value?.toLowerCase().includes(query))
    &&(!filters.department||person.department===filters.department)
    &&(!filters.role||person.roles.includes(filters.role))
    &&(!filters.status||statusOf(person)===filters.status)
    &&(!filters.hierarchy||filters.hierarchy===(defined?'defined':'undefined'));
  }).sort((left,right)=>collator.compare(left.display_name,right.display_name)||left.id.localeCompare(right.id));
+ const paging=useDirectoryPaging(users,filters);
 
- return <>
-  <header className="page-heading">
-   <div><span className="eyebrow">ADMINISTRATION</span><h1>Users &amp; access</h1><p>Manage accounts, roles and approval hierarchies.</p></div>
-   <button type="button" className="secondary" onClick={refresh} disabled={refreshing}>{refreshing?'Refreshing…':'Refresh users'}</button>
-   {data.localAuth&&<button type="button" className="primary" onClick={create}><Plus size={17} aria-hidden="true"/>Create local user</button>}
+ return <div className={styles.directoryPage} data-expanded={expanded}>
+  <div className={styles.directoryControls}>
+  <header className={`page-heading ${styles.userHeading}`}>
+   <div><h1>Users &amp; access</h1><p>Manage accounts, roles and approval hierarchies.</p></div>
+   <div className={styles.userHeadingActions}>
+    <SummaryToggle expanded={showSummary} onToggle={()=>setShowSummary(value=>!value)}/>
+    <button type="button" className="secondary" onClick={refresh} disabled={refreshing} aria-busy={refreshing}><RefreshCw size={17} aria-hidden="true" className={refreshing?styles.refreshing:undefined}/>{refreshing?'Refreshing…':'Refresh users'}</button>
+    {data.localAuth&&<button type="button" className="primary" onClick={create}><Plus size={17} aria-hidden="true"/>Create local user</button>}
+   </div>
   </header>
-  <Panel className={styles.userToolbar}>
+  {showSummary&&<div className={styles.stats}>
+   <SummaryCard label="Total users" value={data.people.length} tone="orange" detail="All portal accounts"><UsersRound size={24}/></SummaryCard>
+   <SummaryCard label="Active users" value={data.people.filter(person=>statusOf(person)==='Active').length} tone="green" detail="Enabled accounts"><UserCheck size={24}/></SummaryCard>
+   <SummaryCard label="Roles in use" value={rolesInUse} tone="blue" detail="Distinct application roles"><ShieldCheck size={24}/></SummaryCard>
+   <SummaryCard label="Defined hierarchies" value={definedHierarchies} tone="purple" detail="Approval hierarchy complete"><GitBranch size={24}/></SummaryCard>
+  </div>}
+  <Panel className={styles.toolbar}><div className={styles.userToolbar}>
    <label className={styles.searchInput}><Search size={19} aria-hidden="true"/>
-    <input aria-label="Search users" type="search" value={filters.query} onChange={event=>update({query:event.target.value})} placeholder="Search name, employee ID, email or role…"/>
+    <input aria-label="Search users" type="search" value={filters.query} onChange={event=>update({query:event.target.value})} placeholder="Search name, employee ID or email…"/>
    </label>
-   <select aria-label="Filter by role" value={filters.role} onChange={event=>update({role:event.target.value})}>
-    <option value="">All roles</option>{roles.map(role=><option key={role} value={role}>{roleLabel(role)}</option>)}
-   </select>
-   <select aria-label="Filter by status" value={filters.status} onChange={event=>update({status:event.target.value})}>
-    <option value="">All statuses</option><option>Active</option><option>Inactive</option>
-   </select>
-   <select aria-label="Filter by department" value={filters.department} onChange={event=>update({department:event.target.value})}>
-    <option value="">All departments</option>{departments.map(department=><option key={department}>{department}</option>)}
-   </select>
-   <select aria-label="Filter by hierarchy" value={filters.hierarchy} onChange={event=>update({hierarchy:event.target.value})}>
-    <option value="">All hierarchies</option><option value="defined">Defined</option><option value="undefined">Not defined</option>
-   </select>
-  </Panel>
+   <SearchPicker label="Filter by role" compact searchable={false}
+    options={[{id:'',name:'All roles'},...applicationRoleOptions]} selectedIds={[filters.role]} placeholder="All roles"
+    onPick={role=>update({role})}/>
+   <SearchPicker label="Filter by status" compact searchable={false} options={[{id:'',name:'All statuses'},{id:'Active',name:'Active'},{id:'Inactive',name:'Inactive'}]}
+    selectedIds={[filters.status]} placeholder="All statuses" onPick={status=>update({status})}/>
+   <SearchPicker label="Filter by department" compact options={[{id:'',name:'All departments'},...departments.map(name=>({id:name,name}))]}
+    selectedIds={[filters.department]} placeholder="Search departments…" onPick={department=>update({department})}/>
+   <SearchPicker label="Filter by hierarchy" compact searchable={false} options={[{id:'',name:'All hierarchies'},{id:'defined',name:'Defined'},{id:'undefined',name:'Not defined'}]}
+    selectedIds={[filters.hierarchy]} placeholder="All hierarchies" onPick={hierarchy=>update({hierarchy})}/>
+   <button type="button" className={`secondary ${styles.resetFilters}`} aria-label="Reset filters" title="Reset filters" disabled={!hasFilters}
+    onClick={()=>update({query:'',role:'',status:'',department:'',hierarchy:''})}><RotateCcw size={16} aria-hidden="true"/></button>
+  </div></Panel>
+  </div>
   <Panel className={styles.userDirectory}>
-   <header className="panel-header"><h2>All users</h2><span className={styles.count} role="status">{users.length} {users.length===1?'result':'results'}</span></header>
-   {users.length?<div className="table-scroll"><table className={styles.userTable} aria-label="All users">
+   <header className="panel-header"><h2>All users</h2><DirectoryHeaderActions count={users.length} expanded={expanded} onToggle={()=>setExpanded(value=>!value)}/></header>
+   {users.length?<div ref={paging.scrollRef} className={'table-scroll '+styles.directoryScroll} data-horizontal-overflow={paging.horizontalOverflow} role="region" aria-label="All users table" tabIndex={0}><table className={styles.userTable} aria-label="All users">
     <thead><tr><th scope="col">Name</th><th scope="col">Employee ID</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Department</th><th scope="col">Status</th><th scope="col">Hierarchy defined</th><th scope="col">Actions</th></tr></thead>
-    <tbody>{users.map(person=>{
+    <tbody>{paging.pageRows.map(person=>{
      const relation=hierarchy.get(person.id);
      return <tr key={person.id}>
-      <td><div className={styles.identity}><Avatar person={person}/><strong className={styles.userName} title={person.display_name}>{person.display_name}</strong></div></td>
-      <td data-label="Employee ID">{person.employee_number||'—'}</td>
-      <td data-label="Email"><EmployeeEmail key={person.email} email={person.email}/></td>
-      <td data-label="Role"><Roles roles={person.roles}/></td>
-      <td data-label="Department"><span>{person.department||'—'}{person.job_title&&<small>{person.job_title}</small>}</span></td>
-      <td data-label="Status"><span><Status label={statusOf(person)}/><small>{sourceLabel(person)}</small></span></td>
+      <td><div className={styles.identity}><Avatar person={person}/><strong className={styles.userName} title={person.display_name}>{person.display_name.trim()||<span className={styles.missing}>Name missing</span>}</strong></div></td>
+      <td data-label="Employee ID">{person.employee_number?.trim()||<span className={styles.missing}>Missing</span>}</td>
+      <td data-label="Email">{person.email?.trim()?<EmployeeEmail key={person.email} email={person.email}/>:<span className={styles.missing}>Missing</span>}</td>
+      <td data-label="Role">{person.roles.length?<><Roles roles={person.roles}/>{person.roles.length>1&&<small className={styles.missing}>Choose one role</small>}</>:<span className={styles.missing}>Missing</span>}</td>
+      <td data-label="Department"><span>{person.department?.trim()||<span className={styles.missing}>Missing</span>}{person.job_title?.trim()?<small>{person.job_title}</small>:<small className={styles.missing}>Job title missing</small>}</span></td>
+      <td data-label="Status"><span>{person.employment_status?<Status label={statusOf(person)}/>:<span className={styles.missing}>Missing</span>}<small>{sourceLabel(person)}</small></span></td>
       <td data-label="Hierarchy defined"><span><span className={styles.hierarchyStatus} data-defined={!!relation?.defined}>{relation?.defined?'Defined':'Not defined'}</span>
        {relation?.defined&&<small>{relation.manager_name}</small>}</span></td>
       <td><div className={styles.userActions}>
-       <button type="button" className={styles.open} onClick={()=>onOpen(person)} aria-label={'View / Edit '+person.display_name}><Pencil size={15} aria-hidden="true"/>View / Edit</button>
+       <button type="button" className={`${styles.open} ${styles.editUser}`} onClick={()=>onOpen(person)} aria-label={'View / Edit '+person.display_name}><Pencil size={15} aria-hidden="true"/>View / Edit</button>
        <button type="button" className={styles.open} onClick={()=>onHierarchy(person)} aria-label={'Define hierarchy for '+person.display_name}><GitBranch size={15} aria-hidden="true"/>Define hierarchy</button>
       </div></td>
      </tr>;
     })}</tbody>
-   </table></div>:<Empty title="No users match these filters">Try a different search or filter.</Empty>}
+   </table></div>:<div className={styles.directoryScroll}><Empty title="No users match these filters">Try a different search or filter.</Empty></div>}
+   <DirectoryPager {...paging} matched={users.length} total={data.people.length} label="users"/>
   </Panel>
- </>;
+ </div>;
 }
 
 export function EmployeeDirectory({data,filters,update,onOpen}:DirectoryProps){
+ const [expanded,setExpanded]=useState(false);
+ const [showSummary,setShowSummary]=useState(true);
+ const [moreFilters,setMoreFilters]=useState(false);
  const today=localToday(data.policy.timezone);
  const projects=data.projects.filter(project=>!project.deleted_on);
- const projectIds=new Set(projects.map(project=>project.id));
- const selectedProjects=filters.project.split(',').filter(id=>projectIds.has(id));
+ const projectsById=new Map(projects.map(project=>[project.id,project]));
+ const selectedProjects=filters.project.split(',').filter(id=>projectsById.has(id));
  const projectSelection=selectedProjects.length===0?'All projects':selectedProjects.length===1
   ?projects.find(project=>project.id===selectedProjects[0])?.name:`${selectedProjects.length} projects selected`;
- const projectsByEmployee=new Map<string,Map<string,string>>();
+ const projectsByEmployee=new Map<string,Map<string,Project>>();
  for(const assignment of data.assignments){
-  if(!projectIds.has(assignment.project_id)||assignmentState(assignment,today)!=='Current')continue;
-  const assigned=projectsByEmployee.get(assignment.employee_id)??new Map<string,string>();
-  assigned.set(assignment.project_id,assignment.project_name);
+  const project=projectsById.get(assignment.project_id);
+  if(!project||assignmentState(assignment,today)!=='Current')continue;
+  const assigned=projectsByEmployee.get(assignment.employee_id)??new Map<string,Project>();
+  assigned.set(project.id,project);
   projectsByEmployee.set(assignment.employee_id,assigned);
  }
  const departments=[...new Set(data.people.map(person=>person.department).filter(Boolean))].sort(collator.compare);
@@ -139,13 +283,14 @@ export function EmployeeDirectory({data,filters,update,onOpen}:DirectoryProps){
  const query=filters.query.trim().toLowerCase();
  const sorted=data.people.map(person=>{
   const assignments=projectsByEmployee.get(person.id);
-  const projectNames=[...new Set(assignments?.values())].sort(collator.compare);
+  const currentProjects=[...(assignments?.values()??[])].sort((a,b)=>collator.compare(a.name,b.name)||collator.compare(a.company_name,b.company_name));
+  const projectNames=currentProjects.map(project=>project.name);
   const sortValues={
    name:person.display_name,number:person.employee_number,email:person.email,department:person.department,
    title:person.job_title,project:projectNames[0],role:[...person.roles].sort(collator.compare)[0],
    status:statusOf(person),location:person.location,source:sourceLabel(person),joined:person.joined_on?.slice(0,10),
   };
-  return {person,assignments,projectNames,sortValue:sortValues[sortField?.id??'name']??''};
+  return {person,assignments,projectNames,currentProjects,sortValue:sortValues[sortField?.id??'name']??''};
  }).filter(({person,assignments,projectNames})=>{
   const matchesSearch=[person.display_name,person.email,person.employee_number,person.department,person.job_title,person.location,...person.roles,...projectNames]
    .some(value=>value?.toLowerCase().includes(query));
@@ -163,35 +308,38 @@ export function EmployeeDirectory({data,filters,update,onOpen}:DirectoryProps){
    ||collator.compare(left.person.display_name,right.person.display_name)||left.person.id.localeCompare(right.person.id);
  });
  const selectedFilters=Object.entries(directoryDefaults).some(([key,value])=>filters[key as keyof Filters]!==value);
+ const advancedCount=(['projectCount','source','sort','order'] as const).filter(key=>filters[key]!==directoryDefaults[key]).length;
+ const paging=useDirectoryPaging(sorted,filters);
 
  function change(key:keyof Filters,value:string){update({[key]:value})}
  function toggleProject(id:string){
   update(current=>{
-   const selected=new Set(current.project.split(',').filter(projectId=>projectIds.has(projectId)));
+   const selected=new Set(current.project.split(',').filter(projectId=>projectsById.has(projectId)));
    if(selected.has(id))selected.delete(id);
    else selected.add(id);
    return {project:[...selected].join(',')};
   });
  }
 
- return <>
+ return <div className={styles.directoryPage} data-expanded={expanded}>
+  <div className={styles.directoryControls}>
   <header className="page-heading">
    <div>
-    <span className="eyebrow">WORKFORCE / PEOPLE</span>
     <h1>Employee directory</h1>
     <p>Find employees by project, department, or role.</p>
    </div>
+   <SummaryToggle expanded={showSummary} onToggle={()=>setShowSummary(value=>!value)}/>
   </header>
-  <div className={styles.stats}>
-   <SummaryCard label="Total employees" value={data.people.length} tone="purple"><UsersRound size={23}/></SummaryCard>
-   <SummaryCard label="Active employees" value={data.people.filter(person=>statusOf(person)==='Active').length} tone="green"><UserCheck size={23}/></SummaryCard>
-   <SummaryCard label="Employees with projects" value={projectsByEmployee.size} tone="blue"><BriefcaseBusiness size={23}/></SummaryCard>
-   <SummaryCard label="Roles in use" value={roles.length} tone="amber"><ShieldCheck size={23}/></SummaryCard>
-  </div>
+  {showSummary&&<div className={styles.stats}>
+   <SummaryCard label="Total employees" value={data.people.length} tone="orange" detail="All employee accounts"><UsersRound size={24}/></SummaryCard>
+   <SummaryCard label="Active employees" value={data.people.filter(person=>statusOf(person)==='Active').length} tone="green" detail="Enabled accounts"><UserCheck size={24}/></SummaryCard>
+   <SummaryCard label="Employees with projects" value={projectsByEmployee.size} tone="blue" detail="Currently staffed"><BriefcaseBusiness size={24}/></SummaryCard>
+   <SummaryCard label="Roles in use" value={roles.length} tone="purple" detail="Distinct application roles"><ShieldCheck size={24}/></SummaryCard>
+  </div>}
   <Panel className={styles.toolbar}>
    <div className={styles.filters}>
     <label className={styles.search}>
-     <span>Search employees</span>
+     <span className={styles.visuallyHidden}>Search employees</span>
      <span className={styles.searchInput}><Search size={18} aria-hidden="true"/>
       <input aria-label="Search employees" type="search" value={filters.query} onChange={event=>change('query',event.target.value)} placeholder="Name, email, employee ID or project…"/>
      </span>
@@ -206,14 +354,16 @@ export function EmployeeDirectory({data,filters,update,onOpen}:DirectoryProps){
      </div>}/>
     <SearchPicker label="Department" compact options={[{id:'',name:'All departments'},...departments.map(name=>({id:name,name}))]}
      selectedIds={[filters.department]} placeholder="Search departments…" onPick={value=>change('department',value)}/>
-    <label className={styles.filter}>Role<select value={filters.role} onChange={event=>change('role',event.target.value)}>
-     <option value="">All roles</option>{roles.map(role=><option key={role}>{role}</option>)}
-    </select></label>
-    <label className={styles.filter}>Status<select value={filters.status} onChange={event=>change('status',event.target.value)}>
-     <option value="">All statuses</option><option>Active</option><option>Inactive</option>
-    </select></label>
+    <SearchPicker label="Role" compact searchable={false} options={[{id:'',name:'All roles'},...applicationRoleOptions]}
+     selectedIds={[filters.role]} placeholder="All roles" onPick={value=>change('role',value)}/>
+    <SearchPicker label="Status" compact searchable={false} options={[{id:'',name:'All statuses'},{id:'Active',name:'Active'},{id:'Inactive',name:'Inactive'}]}
+     selectedIds={[filters.status]} placeholder="All statuses" onPick={value=>change('status',value)}/>
+    <button type="button" className={`secondary ${styles.moreFilters}`} aria-expanded={moreFilters} aria-controls="employee-directory-more-filters"
+     onClick={()=>setMoreFilters(value=>!value)}><SlidersHorizontal size={16} aria-hidden="true"/>More filters{advancedCount>0?` (${advancedCount})`:''}</button>
+    <button type="button" className={`secondary ${styles.resetFilters}`} aria-label="Reset filters" title="Reset filters"
+     disabled={!selectedFilters} onClick={()=>update(directoryDefaults)}><RotateCcw size={16} aria-hidden="true"/></button>
    </div>
-   <div className={styles.sortbar}>
+   {moreFilters&&<div id="employee-directory-more-filters" className={styles.sortbar}>
     <label className={styles.filter}>Project count<select value={filters.projectCount} onChange={event=>change('projectCount',event.target.value)}>
      <option value="">Any project count</option><option value="multiple">Multiple projects (2+)</option>
      <option value="one">One project</option><option value="unassigned">Unassigned</option>
@@ -227,31 +377,32 @@ export function EmployeeDirectory({data,filters,update,onOpen}:DirectoryProps){
     <label className={styles.filter}>Order<select value={filters.order} onChange={event=>change('order',event.target.value)}>
      <option value="asc">Ascending</option><option value="desc">Descending</option>
     </select></label>
-    <button type="button" className="secondary" disabled={!selectedFilters} onClick={()=>update(directoryDefaults)}>Reset filters</button>
-   </div>
+   </div>}
   </Panel>
+  </div>
   <Panel className={styles.directory}>
    <header className="panel-header">
     <h2>Employees</h2>
-    <span className={styles.count} role="status">{sorted.length} {sorted.length===1?'result':'results'}</span>
+    <DirectoryHeaderActions count={sorted.length} expanded={expanded} onToggle={()=>setExpanded(value=>!value)}/>
    </header>
-   {sorted.length?<div className="table-scroll"><table className={styles.table} aria-label="Employee directory">
-    <thead><tr><th scope="col">Employee</th><th scope="col">Department / Title</th><th scope="col">Current projects</th><th scope="col">Roles</th><th scope="col">Status / Source</th><th scope="col">Action</th></tr></thead>
-    <tbody>{sorted.map(({person,projectNames})=><tr key={person.id}>
-     <td><div className={styles.identity}><Avatar person={person}/><div>
-      <strong>{person.display_name}</strong><small>{person.email}</small>{person.employee_number&&<small>{person.employee_number}</small>}
-     </div></div></td>
+   {sorted.length?<div ref={paging.scrollRef} className={'table-scroll '+styles.directoryScroll} data-horizontal-overflow={paging.horizontalOverflow} role="region" aria-label="Employee directory table" tabIndex={0}><table className={styles.table} aria-label="Employee directory">
+    <thead><tr><th scope="col">Employee</th><th scope="col">Employee ID</th><th scope="col">Email</th><th scope="col">Department / Title</th><th scope="col">Current projects</th><th scope="col">Roles</th><th scope="col">Status / Source</th><th scope="col">Action</th></tr></thead>
+    <tbody>{paging.pageRows.map(({person,currentProjects})=><tr key={person.id}>
+     <td><div className={styles.identity}><Avatar person={person}/><strong>{person.display_name}</strong></div></td>
+     <td data-label="Employee ID">{person.employee_number||'—'}</td>
+     <td data-label="Email" className={styles.directoryEmail}>{person.email||'—'}</td>
      <td data-label="Department / title"><span>{person.department||'—'}{person.job_title&&<small>{person.job_title}</small>}</span></td>
-     <td data-label="Current projects"><span className={styles.projects}>{projectNames.length?projectNames.map(name=><span key={name}>{name}</span>):<span className={styles.muted}>Unassigned</span>}</span></td>
+     <td data-label="Current projects"><CurrentProjects projects={currentProjects} employeeName={person.display_name}/></td>
      <td data-label="Roles"><Roles roles={person.roles}/></td>
      <td data-label="Status / source"><span><Status label={statusOf(person)}/><small>{sourceLabel(person)}</small></span></td>
      <td><button type="button" className={styles.open} onClick={()=>onOpen(person)} aria-label={'View profile for '+person.display_name}>
       View profile<ArrowRight size={15} aria-hidden="true"/>
      </button></td>
     </tr>)}</tbody>
-   </table></div>:<Empty title="No employees match these filters">Try a different search or reset the filters.</Empty>}
+   </table></div>:<div className={styles.directoryScroll}><Empty title="No employees match these filters">Try a different search or reset the filters.</Empty></div>}
+   <DirectoryPager {...paging} matched={sorted.length} total={data.people.length} label="employees"/>
   </Panel>
- </>;
+ </div>;
 }
 
 export function EmployeeProfile({person,data,back}:{person:Person;data:Workspace;back:()=>void}){
@@ -303,5 +454,7 @@ export function EmployeeProfile({person,data,back}:{person:Person;data:Workspace
     <div className={styles.assignmentDates}><span><CalendarDays size={14} aria-hidden="true"/>{dateLabel(assignment.starts_on)} – {assignment.entry_cutoff?dateLabel(assignment.entry_cutoff):assignment.ends_on?dateLabel(assignment.ends_on):'Ongoing'}</span><Status label={status}/></div>
    </li>)}</ul>:<p className={styles.muted}>No project assignments.</p>}
   </Panel>
+  <EmployeeLeaveDetails key={'leave:'+person.id} employeeId={person.id} timezone={data.policy.timezone}/>
+  <EmployeeWfhDetails key={'wfh:'+person.id} employeeId={person.id} timezone={data.policy.timezone}/>
  </div>;
 }

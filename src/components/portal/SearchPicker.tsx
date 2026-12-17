@@ -16,7 +16,9 @@ type SearchPickerProps={
  searchLabel?:string;
  name?:string;
  required?:boolean;
+ invalid?:boolean;
  compact?:boolean;
+ searchable?:boolean;
  selectedIds:string[];
  selectionLabel?:string;
  footer?:ReactNode;
@@ -26,12 +28,13 @@ type SearchPickerProps={
  onPick:(id:string)=>void;
 };
 
-export default function SearchPicker({label,options,selectedIds,multiple=false,disabled,onPick,placeholder,searchLabel,name,required=false,compact=false,selectionLabel,footer,pageSize}:SearchPickerProps){
+export default function SearchPicker({label,options,selectedIds,multiple=false,disabled,onPick,placeholder,searchLabel,name,required=false,invalid=false,compact=false,searchable=true,selectionLabel,footer,pageSize}:SearchPickerProps){
  const [open,setOpen]=useState(false);
  const [search,setSearch]=useState('');
  const [visibleCount,setVisibleCount]=useState(pageSize??Infinity);
  const root=useRef<HTMLFieldSetElement>(null);
  const input=useRef<HTMLInputElement>(null);
+ const triggerButton=useRef<HTMLButtonElement>(null);
  const anchor=useRef<HTMLDivElement>(null);
  const results=useRef<HTMLDivElement>(null);
  const listId=useId();
@@ -73,6 +76,7 @@ export default function SearchPicker({label,options,selectedIds,multiple=false,d
   function reposition(){if(!position())setOpen(false)}
   if(!position()){setOpen(false);return}
   popup.showPopover();
+  if(!searchable)(popup.querySelector<HTMLButtonElement>('[aria-pressed="true"]')??popup.querySelector<HTMLButtonElement>('li button'))?.focus({preventScroll:true});
   window.addEventListener('resize',reposition);
   window.addEventListener('scroll',reposition,true);
   viewport?.addEventListener('resize',reposition);
@@ -84,7 +88,7 @@ export default function SearchPicker({label,options,selectedIds,multiple=false,d
    viewport?.removeEventListener('resize',reposition);
    viewport?.removeEventListener('scroll',reposition);
   };
- },[open,disabled]);
+ },[open,disabled,searchable]);
 
  useEffect(()=>{
   if(!open)return;
@@ -97,10 +101,10 @@ export default function SearchPicker({label,options,selectedIds,multiple=false,d
 
  function close(){
   setOpen(false);
-  input.current?.focus();
+  (searchable?input.current:triggerButton.current)?.focus();
  }
 
- return <fieldset ref={root} className={styles.picker+(compact?' '+styles.compact:'')} disabled={disabled}
+ return <fieldset ref={root} className={styles.picker+(compact?' '+styles.compact:'')} disabled={disabled} data-invalid={invalid||undefined}
   onBlur={event=>{if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))setOpen(false)}}
   onKeyDown={event=>{
    if(event.key==='Escape'&&open){
@@ -111,10 +115,10 @@ export default function SearchPicker({label,options,selectedIds,multiple=false,d
   }}>
   <legend>{label}</legend>
   {name&&<input type="hidden" name={name} value={chosen[0]?.id??''}/> }
-  <div className={styles.searchField} ref={anchor}>
+  {searchable?<div className={styles.searchField} ref={anchor}>
    <Search size={18} aria-hidden="true"/>
    <input ref={input} type="search" autoComplete="off" aria-label={searchLabel??'Search '+label.toLowerCase()} aria-controls={listId}
-    value={open?search:''} placeholder={!open?(selectionLabel??(compact?chosen[0]?.name:undefined)??placeholder):placeholder}
+    value={open?search:''} aria-invalid={invalid||undefined} placeholder={!open?(selectionLabel??(compact?chosen[0]?.name:undefined)??placeholder):placeholder}
     onClick={()=>setOpen(true)} onInvalid={()=>setOpen(true)} onChange={event=>{setSearch(event.target.value);setVisibleCount(pageSize??Infinity);setOpen(true)}}
     onKeyDown={event=>{
      if(event.key==='Enter'||event.key==='ArrowDown'&&!open){
@@ -127,15 +131,39 @@ export default function SearchPicker({label,options,selectedIds,multiple=false,d
      if(!open)input.current?.focus();
      setOpen(!open);
     }}><ChevronDown size={18} aria-hidden="true"/></button>
-  </div>
+  </div>:<div ref={anchor}>
+   <button type="button" ref={triggerButton} className={styles.selectTrigger}
+    aria-label={label+': '+(selectionLabel??chosen[0]?.name??placeholder)}
+    aria-expanded={open} aria-controls={open?listId:undefined} aria-invalid={invalid||undefined}
+    onClick={()=>setOpen(!open)}
+    onKeyDown={event=>{
+     if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+      event.preventDefault();
+      setOpen(true);
+     }
+    }}>
+    {selectionLabel??chosen[0]?.name??placeholder}<ChevronDown size={18} aria-hidden="true"/>
+   </button>
+  </div>}
   {open&&<div id={listId} ref={results} popover="manual" className={styles.results}>
-   <p className={styles.resultCount}>{matches.length} {matches.length===1?'result':'results'}</p>
-   <ul className={styles.peopleList} aria-label={'Matching '+label.toLowerCase()}>
+   {searchable&&<p className={styles.resultCount}>{matches.length} {matches.length===1?'result':'results'}</p>}
+   <ul className={styles.peopleList+(searchable?'':' '+styles.optionList)} aria-label={searchable?'Matching '+label.toLowerCase():label}
+    onKeyDown={event=>{
+     if(searchable)return;
+     const direction=event.key==='ArrowDown'?1:event.key==='ArrowUp'?-1:0;
+     if(!direction&&event.key!=='Home'&&event.key!=='End')return;
+     const buttons=Array.from(event.currentTarget.querySelectorAll('button'));
+     if(!buttons.length)return;
+     const current=buttons.findIndex(button=>button===event.target);
+     const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(current+direction+buttons.length)%buttons.length;
+     event.preventDefault();
+     buttons[next].focus();
+    }}>
     {matches.slice(0,visibleCount).map(person=>{
      const selected=selectedIds.includes(person.id);
      const initials=person.name.trim().split(/\s+/).slice(0,2).map(name=>name.charAt(0)).join('').toUpperCase();
      const identity=<>
-      <span className={styles.avatar} aria-hidden="true">{initials}</span>
+      {searchable&&<span className={styles.avatar} aria-hidden="true">{initials}</span>}
       <span className={styles.identity}><strong>{person.name}</strong>{person.detail&&<small>{person.detail}</small>}</span>
      </>;
      return <li key={person.id}>

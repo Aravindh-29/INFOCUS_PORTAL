@@ -22,3 +22,300 @@
 .login-card .microsoft-sign-in:hover {background:#f5f5f5;border-color:#605e5c;box-shadow:0 2px 6px #0000000d}
 .login-card .microsoft-sign-in:active {background:#edebe9}
 .login-card .microsoft-sign-in:focus-visible {outline:3px solid #6054c7;outline-offset:3px}
+
+main.login-shell {
+ min-height: 100dvh;
+ padding-block: clamp(16px, 4dvh, 54px);
+}
+
+@media (min-width: 701px) {
+ main.login-shell {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  padding-inline: clamp(24px, 5vw, 70px);
+  column-gap: clamp(28px, 6vw, 90px);
+ }
+ .login-shell .login-story .brand {margin-bottom: clamp(22px, 9dvh, 90px)}
+ .login-shell .login-story h1 {font-size: clamp(32px, 3.3vw, 48px)}
+ .login-shell .login-features {margin-top: clamp(18px, 4dvh, 45px)}
+ .login-shell .login-story > small {margin-top: clamp(20px, 8dvh, 80px)}
+ .login-shell .login-card {padding: clamp(24px, 4.5dvh, 42px)}
+}
+
+@media (max-height: 800px) {
+ .login-shell .login-card > p {margin-bottom: 20px}
+ .login-shell .login-card .field {margin-bottom: 14px}
+ .login-shell .login-card h2 {margin-top: 12px}
+ .login-shell .login-card form .primary {margin-top: 4px}
+ .login-shell .login-card .microsoft-sign-in {margin-top: 12px}
+ .login-shell .login-note {margin-top: 18px; padding-top: 16px}
+}
+
+@media (max-width: 700px) {
+ main.login-shell {
+  gap: 20px;
+  justify-content: center;
+ }
+ .login-shell .login-story .brand {margin-bottom: 16px}
+ .login-shell .login-story h1 {font-size: clamp(25px, 5vw, 36px); margin: 10px 0}
+ .login-shell .login-story > p {margin-bottom: 0}
+ .login-shell .login-card {padding: clamp(20px, 4vw, 29px)}
+}
+
+@media (max-width: 700px) and (max-height: 760px) {
+ .login-shell .login-story .brand {margin-bottom: 0}
+ .login-shell .login-story > .eyebrow,
+ .login-shell .login-story > h1,
+ .login-shell .login-story > p {display: none}
+}
+
+/* The ribbon moves on its own layer so the form and its focus rings stay still. */
+.workspace main.portal-login.login-shell {
+ display: grid;
+ grid-template-columns: minmax(0,1.25fr) minmax(320px,1fr);
+ align-items: center;
+ gap: clamp(32px,6.5vw,124px);
+ min-height: 100dvh;
+ width: 100%;
+ max-width: none;
+ margin: 0;
+ padding-block: clamp(20px,4dvh,48px);
+ padding-inline: max(26px,min(13.6vw,calc((100% - 1000px)/2)),calc((100% - 1400px)/2));
+ background: #f2effa;
+ font-family: Arial, Helvetica, sans-serif;
+}
+.portal-login .login-backdrop {
+ position: absolute;
+ inset: 0;
+ z-index: -1;
+ overflow: hidden;
+ pointer-events: none;
+ /* Only the sky above the photographed ribbon is used behind the moving surface. */
+ background:
+  radial-gradient(ellipse at 94% 88%,#fff0e9df,transparent 53%),
+  radial-gradient(ellipse at 18% 106%,#ccc9f8ba,transparent 48%),
+  url("/brand/login-ribbon.webp") center top / 100% 560% no-repeat #f2effa;
+}
+.login-backdrop canvas {
+ display: block;
+ width: 100%;
+ height: 100%;
+}
+
+.workspace .portal-login .login-story {
+ display: flex;
+ flex-direction: column;
+ align-items: flex-start;
+ justify-self: start;
+ gap: clamp(30px,8.5dvh,80px);
+ width: 100%;
+ max-width: none;
+ padding: 0;
+}
+.portal-login .login-story .brand {
+ width: clamp(195px,15.9vw,292px);
+ max-width: 100%;
+ margin: 0;
+ color: #351775;
+}
+.portal-login .login-story .brand > span {
+ font-size: clamp(14px,.95vw,18px);
+ letter-spacing: .055em;
+}
+.portal-login .login-story-content {width: 100%}
+.workspace .portal-login .eyebrow {
+ display: block;
+ font-size: clamp(11px,.82vw,15px);
+ font-weight: 700;
+ line-height: 1.4;
+ letter-spacing: .095em;
+}
+.workspace .portal-login .login-story .eyebrow {margin-bottom: clamp(14px,2.9dvh,26px); color: #65697f}
+.portal-login .login-story h2 {
+ margin: 0 0 clamp(20px,3.7dvh,36px);
+ color: #291c49;
+ font-size: clamp(33px,3.22vw,64px);
+ font-weight: 700;
+ line-height: 1.12;
+ letter-spacing: -.046em;
+}
+.workspace .portal-login .login-story-content > p {
+ margin: 0;
+ color: #46485c;
+ font-size: clamp(15px,1.08vw,21px);
+ line-height: 1.8;
+}
+.portal-login .login-features {
+ display: flex;
+ flex-wrap: wrap;
+ gap: clamp(7px,.75vw,15px);
+ margin-top: clamp(20px,4.5dvh,46px);
+}
+.workspace .portal-login .login-features > span {
+ display: inline-flex;
+ flex-direction: row;
+ align-items: center;
+ gap: 7px;
+ padding: 8px 10px;
+ border: 1px solid rgba(255,255,255,.94);
+ border-radius: 10px;
+ background: rgba(255,255,255,.48);
+ box-shadow: 0 4px 10px #34214d14, inset 0 0 0 1px #ffffff55;
+}
+.workspace .portal-login .login-features > span > span {color: #241b38; font-size: clamp(12px,.82vw,15px); line-height: 1.3}
+.workspace .portal-login .login-features svg {width: 18px; height: 18px; color: #63409e}
+.workspace .portal-login .login-story > small {
+ display: block;
+ margin: 0;
+ color: #5b6074;
+ font-size: clamp(9px,.65vw,12px);
+ letter-spacing: .16em;
+}
+
+.workspace .portal-login .login-card {
+ justify-self: stretch;
+ width: 100%;
+ padding: clamp(25px,2vw,42px);
+}
+.workspace .portal-login .login-card.panel {
+ --glass-rim: inset 0 1px 1px #ffffffed, inset 1px 0 1px #ffffff9c, inset 0 -1px 2px #77629d38;
+ border: 1px solid #ffffffc9;
+ border-radius: 24px;
+ background: #f6f2fc;
+ box-shadow: var(--glass-rim), inset 0 0 16px #ffffff4d, 0 18px 48px -16px #49306555, 0 2px 6px #48316016;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+ .workspace .portal-login .login-card.panel {
+  background: linear-gradient(145deg, #ffffff6b, #ffffff27 37%, #e3dbf51a 67%, #ffffff59);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+ }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+ .workspace .portal-login .login-card.panel {
+  background: #f6f2fc;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+ }
+}
+.workspace .portal-login .login-card > .eyebrow {margin: 0 0 clamp(14px,2.6dvh,24px); color: #5b496f}
+.portal-login .login-card h1 {
+ margin: 0 0 13px;
+ font-size: clamp(28px,2.1vw,41px);
+ line-height: 1.15;
+ letter-spacing: -.045em;
+ color: #1c1831;
+}
+.portal-login .login-card > .login-intro {
+ margin: 0 0 17px;
+ color: #514760;
+ font-size: clamp(12px,.85vw,16px);
+ line-height: 1.5;
+}
+.portal-login .login-intro.session-ended {padding: 5px 8px; border-radius: 7px; background: #8066af1e; color: #49375e}
+.portal-login .sign-in-field {display: grid; gap: 7px; margin-bottom: clamp(14px,2.4dvh,23px)}
+.portal-login .sign-in-field label {color: #262137; font-size: clamp(13px,.9vw,16px); font-weight: 650; line-height: 1.35}
+.portal-login .login-input {position: relative}
+.portal-login .login-field-icon {
+ position: absolute;
+ top: 50%;
+ left: 13px;
+ transform: translateY(-50%);
+ color: #707285;
+ pointer-events: none;
+}
+.workspace .portal-login .login-input input {
+ display: block;
+ width: 100%;
+ height: clamp(44px,2.85vw,56px);
+ padding: 9px 12px 9px 39px;
+ border: 1px solid #8e829c8c;
+ border-radius: 9px;
+ background: linear-gradient(160deg, #ffffffb8, #ffffff73);
+ box-shadow: inset 0 1px 2px #ffffffc4, 0 1px 2px #4b395612;
+ color: #231d35;
+ font-size: clamp(14px,1vw,18px);
+}
+.workspace .portal-login .login-input input:focus {
+ outline: 2px solid #9b76c7;
+ outline-offset: 0;
+ box-shadow: 0 0 0 5px #ad83d537;
+ background: #fff;
+}
+.portal-login .login-input input::placeholder {color: #686877}
+.workspace .portal-login .login-password-field input {padding-right: 47px}
+.portal-login .login-password-field button {
+ position: absolute;
+ right: 2px;
+ top: 50%;
+ display: grid;
+ place-items: center;
+ transform: translateY(-50%);
+ width: 42px;
+ height: 40px;
+ padding: 0;
+ color: #6d6f82;
+ border-radius: 8px;
+ background: transparent;
+}
+.portal-login .login-password-field button:hover {background: #eee9f5; color: #513c75}
+.workspace .portal-login .login-card .primary {
+ min-height: clamp(45px,3vw,57px);
+ margin: 0;
+ border: 1px solid #7950b5;
+ border-radius: 10px;
+ color: white;
+ background: linear-gradient(178deg, #ffffff21, transparent 48%),
+  linear-gradient(108deg, #6934aedf, #6125c8e6 58%, #4816a7ed);
+ box-shadow: var(--glass-rim), 0 4px 12px #59358132;
+ font-size: clamp(15px,1.03vw,19px);
+}
+.workspace .portal-login .login-card .primary:hover:not(:disabled) {box-shadow: var(--glass-rim), 0 5px 16px #59358157}
+.portal-login .login-card .microsoft-sign-in {
+ min-height: clamp(45px,3.1vw,58px);
+ margin-top: 12px;
+ padding: 9px 12px;
+ border-color: #9689a49c;
+ border-radius: 9px;
+ background: linear-gradient(155deg, #ffffffbd, #ffffff63);
+ color: #1b2030;
+ font-size: clamp(15px,1vw,19px);
+ box-shadow: var(--glass-rim), 0 2px 6px #33214016;
+}
+.portal-login .login-card .microsoft-sign-in:hover:not(:disabled) {background: #ffffffcb}
+.portal-login .login-card .microsoft-sign-in:disabled {cursor: default; opacity: 1; color: #51495d; background: #ffffff58; box-shadow: inset 0 1px 1px #ffffffa8}
+.portal-login .login-card > .microsoft-setup {margin: 5px 0 0; text-align: center; font-size: 11px; color: #5a5467}
+.portal-login .login-note {
+ gap: 12px;
+ margin: 17px 0 0;
+ padding: 15px 0 0;
+ border-color: #8d829740;
+ color: #565568;
+ font-size: clamp(11px,.72vw,14px);
+ line-height: 1.7;
+}
+.portal-login .login-note svg {flex: none}
+.portal-login .login-error {margin: 0 0 12px}
+.portal-login .login-spinner {animation: login-spin .8s linear infinite}
+@keyframes login-spin {to {transform: rotate(360deg)}}
+@media (max-height:650px) and (min-width:781px) {
+ .workspace .portal-login .login-story {gap: 28px}
+ .workspace .portal-login .login-card {padding-block: 22px}
+}
+@media (max-width:780px) {
+ .workspace main.portal-login.login-shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  padding: 22px 16px;
+ }
+ .workspace .portal-login .login-story {align-items: center; gap: 0}
+ .portal-login .login-story .brand {width: 192px}
+ .portal-login .login-story .brand > span {font-size: 12px}
+ .portal-login .login-story-content, .workspace .portal-login .login-story > small {display: none}
+ .workspace .portal-login .login-card {max-width: 450px; padding: clamp(20px,5vw,28px)}
+ .workspace .portal-login .login-input input {font-size: 16px}
+}
+@media (prefers-reduced-motion:reduce) {
+ .portal-login .login-spinner {animation: none}
+}

@@ -6,11 +6,11 @@
  margin-bottom: 16px;
  padding: 6px 11px;
  border-radius: 9px;
- background: #f7f1ff;
- color: #5529a6;
+ background: var(--accent-tint);
+ color: var(--accent-deep);
  font-weight: 650;
 }
-.back:hover {background: #efe3ff}
+.back:hover {background: var(--accent-tint)}
 
 .surface:global(.panel) {
  background: #fff;

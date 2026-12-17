@@ -79,7 +79,8 @@ test('completed portal configuration, automation, reporting and live data',async
   assert.deepEqual(await requestStatus(automatic.id),{status:'Approved',decision_source:'Automatic'});
   assert.equal((await balances(employee.id,2027)).find(balance=>balance.id===immediate)?.available_units,6);
   const notifications=(await pool.query('SELECT recipient_id,kind FROM notifications WHERE target_id=$1',[automatic.id])).rows;
-  assert.deepEqual(notifications,[{recipient_id:employee.id,kind:'update'}]);
+  assert.deepEqual(new Set(notifications.map(row=>row.recipient_id)),new Set([employee.id,hr.id]));
+  assert.ok(notifications.every(row=>row.kind==='update'));
 
   const waiting=await submit(delayed,'2027-10-05');
   assert.equal(waiting.status,'Pending');

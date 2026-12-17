@@ -8,9 +8,17 @@ export function identityColor(id:string){
  return 'hsl('+hash%360+' 66% 43%)';
 }
 
-export function reportProjectColors(projects:readonly Pick<Project,'id'|'name'>[]){
+export function reportProjectColors(projects:readonly Pick<Project,'id'|'name'>[],palette=projectPalette,internalColor='rgb(0, 148, 112)'){
  const sorted=projects.slice().sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
- const colors=new Map(sorted.map((project,index)=>[project.id,projectPalette[index]??identityColor(project.id)]));
- colors.set('internal','#64748b');
+ const colors=new Map(sorted.map((project,index)=>[project.id,palette[index]??identityColor(project.id)]));
+ colors.set('internal',internalColor);
  return colors;
+}
+
+export function employeeChartColors(projects:readonly Pick<Project,'id'|'name'>[]){
+ const chartColors=(offset:number)=>{
+  const palette=[...projectPalette.slice(offset),...projectPalette.slice(0,offset)];
+  return reportProjectColors(projects,palette.slice(1),palette[0]);
+ };
+ return {trend:chartColors(3),share:chartColors(0),bars:chartColors(1)};
 }

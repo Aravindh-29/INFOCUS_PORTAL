@@ -7,9 +7,9 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1 --port 3200",
+    "dev": "next dev --hostname 127.0.0.1 --port 3201",
     "build": "next build",
-    "start": "next start --hostname 127.0.0.1 --port 3200",
+    "start": "next start --hostname 127.0.0.1 --port 3201",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "db:verify": "node --env-file-if-exists=.env.local scripts/verify-db.mjs",

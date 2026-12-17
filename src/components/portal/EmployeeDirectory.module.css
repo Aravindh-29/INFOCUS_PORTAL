@@ -2,46 +2,56 @@
  display: grid;
  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
  gap: 16px;
- margin-bottom: 19px;
+ margin-bottom: 20px;
 }
 .statContent {
- --tone: #6537b1;
- --tint: #f1e8ff;
+ --tone: #7843d4;
  display: flex;
- align-items: center;
- gap: 13px;
- min-height: 92px;
- padding: 15px 18px;
+ align-items: flex-start;
+ gap: 14px;
+ min-height: 84px;
+ height: 100%;
+ padding: 12px 15px;
  border-top: 3px solid var(--tone);
 }
-.statContent[data-tone="green"] {--tone: #087961; --tint: #def5eb}
-.statContent[data-tone="blue"] {--tone: #315bc6; --tint: #e7efff}
-.statContent[data-tone="amber"] {--tone: #a85c12; --tint: #fff1db}
-.statContent > div > span {display: block; color: #4e435f}
-.statContent strong {display: block; font-size: 26px; line-height: 1.35; font-variant-numeric: tabular-nums}
+.statContent[data-tone="orange"] {--tone: #d65b12}
+.statContent[data-tone="green"] {--tone: #08765a}
+.statContent[data-tone="blue"] {--tone: #2563eb}
+.statContent > div {min-width: 0}
+.statContent > div > span {display: block; color: #34475e; font-size: 13px; font-weight: 550}
+.statContent strong {display: block; color: var(--ink); font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; margin: 2px 0}
+.statContent small {font-size: 12px; color: var(--muted)}
 .statIcon {
  display: grid;
  place-items: center;
- flex: 0 0 43px;
- height: 43px;
+ flex: 0 0 45px;
+ height: 45px;
  border-radius: 11px;
- color: var(--tone);
- background: var(--tint);
+ color: white;
+ background: var(--tone);
 }
 
-.toolbar {padding: 16px 20px}
+.toolbar {padding: 13px 15px; container: employee-filters / inline-size; margin-bottom: 20px}
 .filters {
  display: grid;
- grid-template-columns: minmax(235px, 2fr) repeat(2, minmax(160px, 1fr)) repeat(2, minmax(115px, .7fr));
- gap: 12px;
- align-items: start;
+ grid-template-columns: minmax(210px, 2fr) repeat(2, minmax(145px, 1fr)) repeat(2, minmax(110px, .7fr)) auto auto;
+ gap: 9px;
+ align-items: center;
 }
+.visuallyHidden, :is(.filters,.userToolbar) legend {position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap}
+:is(.filters,.userToolbar) fieldset {min-width: 0}
+.filters .moreFilters {min-height: 44px; padding: 8px 11px; font-size: 13px; white-space: nowrap}
+.filters .moreFilters[aria-expanded="true"] {border-color: var(--accent); color: var(--accent-deep); background: var(--accent-tint)}
+:is(.filters,.userToolbar) .resetFilters {width: 44px; min-height: 44px; padding: 0; justify-self: end}
+:is(.filters,.userToolbar) .resetFilters:disabled {cursor: default}
 .sortbar {
  display: flex;
  flex-wrap: wrap;
  align-items: end;
  gap: 10px 14px;
- margin-top: 12px;
+ margin-top: 13px;
+ padding-top: 13px;
+ border-top: 1px solid var(--line);
 }
 .filter, .search {
  min-width: 0;
@@ -57,10 +67,9 @@
  min-height: 44px;
  padding-block: 8px;
  font-weight: 400;
- background: #fcfaff;
+ background: #fff;
 }
 .sortbar .filter {min-width: min(100%, 145px)}
-.sortbar > button {margin-left: auto}
 .projectOptions, .projectOptions label {display: flex; flex-wrap: wrap; align-items: center; gap: 6px}
 .projectOptions {font-size: 13px}
 .projectOptions select {padding: 4px 6px; border-radius: 7px}
@@ -73,12 +82,13 @@
  padding: 0 11px;
  border: 1px solid #d8cce9;
  border-radius: 9px;
- background: #fcfaff;
+ background: #fff;
  color: #6946a2;
 }
 .searchInput:focus-within {border-color: #8b58e5; box-shadow: 0 0 0 3px #8b58e521}
 .searchInput svg {flex: none}
 .searchInput input, .searchInput input:focus {
+ outline: none;
  width: 100%;
  padding: 8px 0;
  border: 0;
@@ -87,33 +97,84 @@
  font-weight: 400;
 }
 
+.directoryPage {
+ min-width: 0;
+ padding-top: 10px;
+ container: directory-layout / inline-size;
+}
+.directoryControls {
+ position: relative;
+ padding: 2px 1px 0;
+}
+.directoryControls :global(.page-heading) {margin-bottom: 10px}
+.directoryControls .stats {margin-bottom: 9px}
+.directoryControls .toolbar {padding: 8px 11px; margin-bottom: 9px}
+.directoryPage[data-expanded="true"] .directoryControls {display: none}
+:is(.directory,.userDirectory) {
+ min-width: 0;
+ overflow: clip;
+}
+:is(.directory,.userDirectory) > :global(.panel-header) {flex: none; padding: 7px 12px; gap: 8px}
+:is(.directory,.userDirectory) > :global(.panel-header) h2 {font-size: 17px}
+.directoryHeaderActions {display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px}
+.directoryHeaderActions .expandTable {min-height: 30px; padding: 5px 9px; font-size: 12px; gap: 6px}
+.directoryHeaderActions .expandTable[aria-pressed="true"] {background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep)}
 .directory {container: employee-directory / inline-size}
+:is(.directory,.userDirectory) .count {background: var(--accent); color: white}
+.directoryFooter {display: flex; flex: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px 12px; padding: 6px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted)}
+.pagerControls {display: flex; flex-wrap: wrap; align-items: center; gap: 9px}
+.pagerControls label {display: inline-flex; align-items: center; gap: 6px; white-space: nowrap}
+.pagerControls select {min-height: 30px; padding: 4px 8px; background: #fff}
+.pagerControls button {min-height: 30px; padding: 4px 9px; font-size: 12px}
+.pagerControls button:disabled {cursor: default}
+.directoryScroll {position: relative; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain}
+.directoryScroll[data-horizontal-overflow="false"] {overflow: visible}
+.directoryScroll:focus-visible {outline: 2px solid var(--accent); outline-offset: -2px}
+.directoryScroll table {border-collapse: separate; border-spacing: 0}
+.directoryScroll thead {
+ position: sticky;
+ top: 0;
+ z-index: 5;
+ background: var(--table-header);
+ box-shadow: 0 1px 0 var(--table-rule);
+}
+.directoryScroll thead th {background: var(--table-header)}
 .count {
  display: inline-flex;
  align-items: center;
  align-self: center;
  padding: 4px 9px;
  border-radius: 7px;
- background: #eee5ff;
+ background: var(--accent-tint);
  color: #5b2bb0;
  font-size: 13px;
  font-weight: 700;
  white-space: nowrap;
 }
-.table {min-width: 810px}
+.table {min-width: 1060px}
 .table th {
  text-transform: uppercase;
  letter-spacing: .04em;
- background: #f5f0fc;
+ background: #fff;
  color: #493960;
  font-size: 12px;
 }
-.table :is(th,td) {padding: 12px 14px}
+.table :is(th,td) {overflow-wrap: anywhere}
+.table td {border-top: 0; border-bottom: 1px solid var(--table-rule)}
+.table tr:last-child td {border-bottom: 0}
+:is(.directory,.userDirectory) :is(.table,.userTable) :is(th,td):first-child {text-align: left}
+.table th:nth-child(1) {width: 18%; min-width: 220px}
+.table th:nth-child(3) {width: 19%}
+.table th:nth-child(4) {width: 14%}
+.table .directoryEmail {font-size: 13px; color: #34475e}
+:is(.table,.userTable) .identity {display: inline-flex; justify-content: flex-start; vertical-align: middle}
+.table .identity strong {min-width: max-content; white-space: nowrap; overflow-wrap: normal}
+.table td[data-label="Employee ID"] {font-size: 13px; font-variant-numeric: tabular-nums}
 .table tbody tr:hover {background: #fbf8ff}
-.table .identity small {margin-top: 3px; color: #594d6b}
 .identity {
  display: flex;
  align-items: center;
+ justify-content: center;
  gap: 10px;
  overflow-wrap: anywhere;
 }
@@ -129,11 +190,16 @@
  font-size: 12px;
  font-weight: 750;
 }
-.avatar[data-role="Admin"], .role[data-role="Admin"] {--role-bg: #ede4ff; --role-ink: #5b2bb0}
+.avatar[data-role="Admin"], .role[data-role="Admin"] {--role-bg: var(--accent-tint); --role-ink: #5b2bb0}
 .avatar[data-role="HR"], .role[data-role="HR"] {--role-bg: #daf4ef; --role-ink: #0f6858}
 .avatar[data-role="Approver"], .role[data-role="Approver"] {--role-bg: #fff0d5; --role-ink: #854b06}
-.badges, .projects {display: flex; flex-wrap: wrap; align-items: center; gap: 5px}
-.role, .status, .projects > span {
+:is(.directory,.userDirectory) :is(.avatar,.role) {background: #2563eb; color: #fff}
+:is(.directory,.userDirectory) :is(.avatar,.role)[data-role="Admin"] {background: #7140d3}
+:is(.directory,.userDirectory) :is(.avatar,.role)[data-role="HR"] {background: #08765a}
+:is(.directory,.userDirectory) :is(.avatar,.role)[data-role="Approver"] {background: #a85c12}
+.badges {display: flex; flex-wrap: wrap; align-items: center; gap: 5px}
+:is(.table,.userTable) .badges {justify-content: center}
+.role, .status {
  display: inline-flex;
  align-items: center;
  gap: 6px;
@@ -142,52 +208,108 @@
  font-size: 12px;
  font-weight: 700;
 }
-.projects > span {background: #f0eaf9; color: #543c77}
-.projects > .muted {background: transparent; padding-inline: 0; font-weight: 400}
+.projectTrigger {
+ display: inline-flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 9px;
+ width: fit-content;
+ min-height: 36px;
+ padding: 7px 11px;
+ border: 1px solid #a9d2c5;
+ border-radius: 7px;
+ background: #eaf6f2;
+ color: #185c4c;
+ font-weight: 650;
+ white-space: nowrap;
+}
+.projectTrigger:hover, .projectTrigger[aria-expanded="true"] {background: #d7eee6; border-color: #83b9a9}
+.projectTrigger[aria-expanded="true"] svg:last-child {transform: rotate(180deg)}
+.projectPopover {
+ position: fixed;
+ inset: auto;
+ margin: 0;
+ padding: 0;
+ width: min(340px, calc(100vw - 24px));
+ max-height: 360px;
+ overflow: auto;
+ border: 1px solid #b4d7cb;
+ border-radius: 12px;
+ color: var(--ink);
+ background: #fff;
+ box-shadow: 0 10px 30px #203d3724;
+}
+.projectPopover header {
+ position: sticky;
+ top: 0;
+ z-index: 1;
+ display: flex;
+ justify-content: space-between;
+ align-items: flex-start;
+ gap: 12px;
+ padding: 13px 15px;
+ background: #f4faf7;
+ border-bottom: 1px solid #daebe4;
+}
+.projectPopover header strong {display: block; font-size: 14px; color: #233d33}
+.projectPopover header small {display: block; color: #55746a; font-size: 12px; margin-top: 2px}
+.projectPopover header > span {font-size: 12px; color: #366957; white-space: nowrap}
+.projectPopover ul {list-style: none; margin: 0; padding: 5px 12px}
+.projectPopover li {display: flex; align-items: center; gap: 10px; padding: 10px 3px; border-bottom: 1px solid #e7ecea}
+.projectPopover li:last-child {border-bottom: 0}
+.projectListIcon {display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 8px; color: #226d58; background: #eaf6f2}
+.projectPopover li div {min-width: 0; overflow-wrap: anywhere}
+.projectPopover li strong {display: block; font-size: 13px; color: #23364a}
+.projectPopover li small {display: block; margin-top: 2px; font-size: 12px; color: #586d77}
 .status {background: #eeeaf2; color: #584a64; white-space: nowrap}
 .status[data-status="Active"], .status[data-status="Current"] {background: #ddf3e8; color: #146344}
 .status[data-status="Inactive"] {background: #fae6ee; color: #912648}
 .status[data-status="Upcoming"] {background: #fff0d5; color: #854b06}
+:is(.directory,.userDirectory) .status[data-status="Active"] {background: #08765a; color: white}
+:is(.directory,.userDirectory) .status[data-status="Inactive"] {background: #475569; color: white}
 .status::before {content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor}
 .open, .back {
  display: inline-flex;
  align-items: center;
  gap: 7px;
  border-radius: 9px;
- background: #6736cc;
+ background: var(--accent);
  color: #fff;
  font-weight: 650;
  padding: 8px 11px;
  white-space: nowrap;
 }
-.open:hover {background: #5426b3}
-.back {width: fit-content; background: #f7f1ff; color: #5529a6}
-.back:hover {background: #efe3ff}
+.open:hover {background: var(--accent-deep)}
+.back {width: fit-content; background: var(--accent-tint); color: var(--accent-deep)}
+.back:hover {background: var(--accent-tint)}
 .muted {color: #62566f}
+
+.userHeading {flex-wrap: wrap}
+.userHeadingActions {display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-left: auto; max-width: 100%}
+.userHeadingActions svg {flex-shrink: 0}
+.refreshing {animation: user-refresh 1s linear infinite}
+@keyframes user-refresh {to {transform: rotate(360deg)}}
+@media (prefers-reduced-motion: reduce) {.refreshing {animation: none}}
+@media (max-width: 700px) {.userHeadingActions {margin-left: 0; justify-content: flex-start}}
 
 .userToolbar {
  display: grid;
- grid-template-columns: minmax(230px, 2fr) repeat(4, minmax(130px, 1fr));
+ grid-template-columns: minmax(210px, 2fr) repeat(4, minmax(130px, 1fr)) auto;
  align-items: center;
- gap: 11px;
- padding: 14px 18px;
+ gap: 9px;
 }
-.userToolbar select {min-width: 0; min-height: 44px; background: #fff}
+.userTable .missing {color: #b42336; font-weight: 650}
 .userToolbar .searchInput {background: #fff; color: #315abc}
 .userDirectory {container: user-directory / inline-size; background: #fff}
-.userDirectory .count {background: #e5eeff; color: #2451ac}
-.userTable {width: 100%; table-layout: fixed; min-width: 0; border-collapse: collapse; color: #172d48}
-.userTable :is(th,td) {padding: 12px 10px; text-align: left}
-.userTable th {background: #eef3fa; color: #344c69; font-size: 12px; text-transform: uppercase; letter-spacing: .035em}
+.userTable {width: 100%; table-layout: auto; min-width: 1220px; color: #172d48}
+.userTable :global(.employee-email) {display: inline-flex; justify-content: center; flex-wrap: nowrap; max-width: 100%; vertical-align: middle}
+.userTable :global(.employee-email-text) {flex: 0 1 auto; white-space: normal; overflow-wrap: anywhere; overflow: visible; text-overflow: clip; font-size: 13px}
+.userTable th {background: #fff; color: #344c69; font-size: 12px; text-transform: uppercase; letter-spacing: .035em}
 .userTable tbody tr:hover {background: #f6f9fe}
-.userTable td {border-bottom: 1px solid #e3eaf3; overflow-wrap: anywhere}
+.userTable td {border-top: 0; border-bottom: 1px solid var(--table-rule); overflow-wrap: anywhere}
 .userTable .role {white-space: nowrap}
 .userTable tr:last-child td {border-bottom: 0}
 .userTable small {display: block; margin-top: 3px; color: #50617a}
-.userTable .avatar {background: #2158c8; color: #fff}
-.userTable .avatar[data-role="Admin"] {background: #6e36c9}
-.userTable .avatar[data-role="HR"] {background: #087667}
-.userTable .avatar[data-role="Approver"] {background: #a64416}
 .hierarchyStatus {display: inline-flex; padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: 700; white-space: nowrap}
 .hierarchyStatus[data-defined="false"] {
  background: linear-gradient(165deg, #c82d43, #a9162e);
@@ -195,11 +317,15 @@
  box-shadow: inset 0 1px 0 #ffffff55, 0 2px 5px #a9162e32;
 }
 .hierarchyStatus[data-defined="true"] {background: #dff4eb; color: #126548}
-.userActions {display: flex; flex-wrap: wrap; gap: 7px}
-.userActions .open {background: #2459c5; font-size: 13px}
-.userActions .open:hover {background: #1d4597}
-.userActions .open:last-child {background: #6334b8}
-.userActions .open:last-child:hover {background: #4d248f}
+.userActions {display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px}
+.userActions .open {background: var(--accent); font-size: 13px}
+.userActions .open:hover {background: var(--accent-deep)}
+.userActions .editUser {background: #bcebd8; color: #104d3b; border: 1px solid #8ac8af}
+.userActions .editUser:hover {background: #a4dfc6; color: #104d3b}
+
+.directoryScroll :is(.table,.userTable) :is(th,td) {padding: 10px; line-height: 1.55}
+.directoryScroll :is(.table,.userTable) th {white-space: nowrap}
+.directoryScroll :is(.table,.userTable) td small {display: block; margin-top: 3px}
 
 .profile {display: grid; gap: 16px}
 .profile .profileHeader {
@@ -208,7 +334,7 @@
  gap: 18px;
  padding: clamp(16px, 3vw, 27px);
  border: 1px solid #dfd3f2;
- background: linear-gradient(115deg, #fcfaff, #f0e8fc);
+ background: #fff;
 }
 .profileHeader .avatar {flex-basis: 64px; height: 64px; font-size: 22px; border-radius: 15px}
 .profileIdentity {flex: 1; min-width: 0; overflow-wrap: anywhere}
@@ -223,7 +349,7 @@
 .profilePanel h2 svg {color: #6736b6}
 .detailGrid, .relationships {margin: 0; display: grid; gap: 9px}
 .detailGrid {grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr))}
-.detailGrid > div, .relationships > div {min-width: 0; padding: 9px 11px; border-radius: 9px; background: #f8f5fc}
+.detailGrid > div, .relationships > div {min-width: 0; padding: 9px 11px; border-radius: 9px; background: #fff}
 .detailGrid dt, .relationships dt {font-size: 12px; color: #5c4e70}
 .detailGrid dd, .relationships dd {margin: 3px 0 0; font-weight: 650; overflow-wrap: anywhere}
 
@@ -238,7 +364,7 @@
  padding: 11px 14px;
  border-left: 3px solid var(--project-color);
  border-radius: 10px;
- background: var(--project-tint);
+ background: #fff;
 }
 .assignmentList li[data-color="1"] {--project-color: #09755f; --project-tint: #eefaf5}
 .assignmentList li[data-color="2"] {--project-color: #325bc4; --project-tint: #eff4ff}
@@ -257,57 +383,48 @@
 .assignmentIdentity svg, .assignmentDates svg {flex: none; color: var(--project-color)}
 .assignmentDates {display: grid; justify-items: end; gap: 5px}
 
-@media (max-width: 1200px) {
- .filters {grid-template-columns: repeat(4, minmax(0, 1fr))}
+@container employee-filters (max-width: 1100px) {
+ :is(.filters,.userToolbar) {grid-template-columns: repeat(4, minmax(0, 1fr))}
+ .search {grid-column: span 2}
+ .userToolbar .searchInput {grid-column: span 2}
+}
+@container directory-layout (max-width: 1000px) {
+ :is(.directory,.userDirectory) > :global(.panel-header) {padding: 7px 12px}
+ .directoryFooter {padding: 6px 10px; gap: 5px 10px}
+ .stats {gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr))}
+ .statContent {min-height: 0; padding: 9px 12px; align-items: center; gap: 9px}
+ .statContent strong {font-size: 23px; margin: 0}
+ .statContent small {display: none}
+ .statIcon {flex-basis: 34px; height: 34px}
+ .statIcon svg {width: 19px; height: 19px}
+}
+@media (max-height: 700px) {
+ .directoryControls :global(.page-heading) {margin-bottom: 10px}
+ .directoryControls .stats {margin-bottom: 10px}
+ .statContent {min-height: 0; padding: 10px 12px; align-items: center}
+ .statContent strong {font-size: 24px; margin: 0}
+ .statContent small {display: none}
+ .directoryControls .toolbar {padding: 9px 11px; margin-bottom: 10px}
+}
+@container employee-filters (max-width: 620px) {
+ :is(.filters,.userToolbar) {grid-template-columns: repeat(2, minmax(0, 1fr))}
  .search {grid-column: 1 / -1}
- .userToolbar {grid-template-columns: repeat(4, minmax(0, 1fr))}
  .userToolbar .searchInput {grid-column: 1 / -1}
 }
 @media (max-width: 900px) {
  .profileGrid {grid-template-columns: 1fr}
 }
-@container employee-directory (max-width: 809px) {
- .table {min-width: 0}
- .table thead {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
- .table, .table tbody, .table tr, .table td {display: block}
- .table tr {padding: 12px 15px; border-bottom: 1px solid #eee8f6}
- .table tr:last-child {border-bottom: 0}
- .table td {padding: 4px 0; border: 0; overflow-wrap: anywhere}
- .table td[data-label] {display: grid; grid-template-columns: minmax(6.7rem, 41%) minmax(0, 1fr); gap: 8px}
- .table td[data-label]::before {content: attr(data-label); color: #57476d; font-size: 13px}
- .table .open {margin-top: 3px}
-}
-@container user-directory (max-width: 1099px) {
- .userTable {min-width: 0}
- .userTable thead {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
- .userTable, .userTable tbody, .userTable tr, .userTable td {display: block}
- .userTable tr {padding: 12px 15px; border-bottom: 1px solid #e3eaf3}
- .userTable td {padding: 4px 0; border: 0}
- .userTable td[data-label] {display: grid; grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr); gap: 8px}
- .userTable td[data-label]::before {content: attr(data-label); color: #50617a; font-size: 13px}
- .userActions {margin-top: 4px}
-}
 @media (max-width: 610px) {
- .filters {grid-template-columns: repeat(2, minmax(0, 1fr))}
- .filters fieldset {min-width: 0}
  .toolbar {padding: 13px}
- .userToolbar {grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 13px}
  .profileHeader {flex-wrap: wrap}
  .profileStatus {width: 100%; justify-content: start}
  .assignmentList li {grid-template-columns: auto minmax(0, 1fr)}
  .assignmentDates {grid-column: 2; justify-items: start}
 }
 
-.userTable th:first-child {
-  width: 16%;
-}
-
 .userName {
   min-width: 0;
-  max-width: 22rem;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .userEmail {
@@ -323,20 +440,14 @@
   white-space: nowrap;
 }
 
-@container user-directory (min-width: 1100px) {
-  .userTable th:nth-child(2) {width: 7%}
-  .userTable th:nth-child(4) {width: 144px}
-  .userTable th:nth-child(5) {width: 10%}
-  .userTable th:nth-child(6) {width: 9%}
-  .userTable th:nth-child(7) {width: 12%}
-  .userTable th:last-child {width: 166px}
-  .userTable th {box-sizing: border-box; white-space: normal}
-  .userActions {flex-direction: column; align-items: flex-start}
-}
-
-@container user-directory (max-width: 1099px) {
-  .userTable td[data-label="Email"] {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .userEmail {max-width: 100%}
-}
+.userTable th:first-child {width: 16%; min-width: 185px}
+.userTable .userName {min-width: max-content; white-space: nowrap; overflow-wrap: normal}
+.userTable th:nth-child(2), .userTable td[data-label="Employee ID"] {white-space: nowrap; overflow-wrap: normal}
+.userTable th:nth-child(2) {width: 1%}
+.userTable th:nth-child(3) {width: 21%; min-width: 190px}
+.userTable th:nth-child(4) {width: 1%; min-width: 106px}
+.userTable th:nth-child(5) {width: 10%; min-width: 95px}
+.userTable th:nth-child(6) {width: 1%; min-width: 82px}
+.userTable th:nth-child(7) {width: 9%; min-width: 116px}
+.userTable th:last-child {width: 1%; min-width: 255px}
+.userActions {flex-direction: row; flex-wrap: nowrap; gap: 7px}

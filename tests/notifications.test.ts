@@ -46,13 +46,13 @@ test('notifications persist until their recipient opens the related record',asyn
    assert.equal((await pool.query('SELECT status FROM leave_requests WHERE id=$1',[leave.id])).rows[0].status,'Pending');
    assert.equal((await notifications(manager)).items.some(n=>n.id===leaveNotice.id),false);
   });
-  await t.test('the approvals inbox keeps pending requests for the assigned manager after opening the notification',async()=>{
+  await t.test('both assigned reviewers keep pending requests in their inbox after opening the notification',async()=>{
    const [managerView,adminView,hrView,employeeView]=await Promise.all([workspace(manager),workspace(admin),workspace(hr),workspace(employee)]);
    assert.deepEqual(managerView.leaveApprovals.map(request=>request.id),[leave.id]);
    assert.equal(managerView.leaveApprovals[0].employee_email,employee.email);
    assert.ok(!adminView.leaveRequests.some(request=>request.id===leave.id));
    assert.ok(!adminView.leaveApprovals.some(request=>request.id===leave.id));
-   assert.ok(!hrView.leaveApprovals.some(request=>request.id===leave.id));
+   assert.ok(hrView.leaveApprovals.some(request=>request.id===leave.id));
    assert.deepEqual(employeeView.leaveApprovals,[]);
    await assert.rejects(reviewLeave(admin,{id:leave.id,decision:'Approved'}),{status:403});
   });
@@ -86,6 +86,7 @@ test('notifications persist until their recipient opens the related record',asyn
    assert.equal(new Set([...first.items,...next.items].map(n=>n.id)).size,45);
   });
  }finally{
+  await pool.query('DELETE FROM wfh_approvers WHERE employee_id=ANY($1::uuid[]) OR approver_id=ANY($1::uuid[])',[ids]);
   await pool.query('DELETE FROM leave_ledger WHERE employee_id=ANY($1::uuid[])',[ids]);await pool.query('DELETE FROM leave_requests WHERE employee_id=ANY($1::uuid[])',[ids]);await pool.query('DELETE FROM timesheets WHERE employee_id=ANY($1::uuid[])',[ids]);await pool.query('DELETE FROM employee_hierarchy WHERE employee_id=ANY($1::uuid[])',[ids]);await pool.query('DELETE FROM audit_events WHERE actor_id=ANY($1::uuid[])',[ids]);await pool.query('DELETE FROM employees WHERE id=ANY($1::uuid[])',[ids]);if(leaveTypeId)await pool.query('DELETE FROM leave_types WHERE id=$1',[leaveTypeId]);await pool.end();
  }
 });

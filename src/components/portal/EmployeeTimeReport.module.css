@@ -116,11 +116,11 @@
 .legend i:global(.missing) {background: #b04b65}
 
 .table {
- min-width: 530px;
+ min-width: 680px;
  font-variant-numeric: tabular-nums;
 }
 .table th {
- background: #f6f2fc;
+ background: #fff;
  color: #322747;
  font-size: 13px;
  letter-spacing: .025em;

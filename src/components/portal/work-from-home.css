@@ -1,0 +1,25 @@
+.wfh-page{display:grid;gap:24px;min-width:0}.wfh-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.wfh-heading h1{margin:0}.wfh-heading .actions{flex-wrap:wrap}.wfh-heading button{display:inline-flex;align-items:center;gap:8px}.wfh-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}.wfh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.wfh-table-wrap{overflow-x:auto}.wfh-table-wrap table{width:100%;border-collapse:collapse;text-align:left}.wfh-table-wrap th,.wfh-table-wrap td{padding:16px 12px;border-bottom:1px solid #e5def2;vertical-align:middle}.wfh-table-wrap th{background:#f0edf8;font-size:13px}.wfh-table-wrap small{display:block;color:#746885;margin-top:5px}.wfh-table-wrap button{white-space:nowrap}.wfh-pagination{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:18px}.wfh-details{display:grid;grid-template-columns:135px 1fr;gap:12px}.wfh-details dt{font-weight:600}.wfh-details dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.wfh-confirm{background:#f2ebff;border:1px solid #d7c5ff;border-radius:12px;padding:16px;margin-top:18px}.wfh-success{background:#e1f5ea;color:#146348;padding:14px 18px;border-radius:12px}.wfh-approver-picker{border:1px solid #ded4ef;border-radius:12px;padding:16px;min-width:0}.wfh-approver-picker legend{font-weight:600}.wfh-approver-options{max-height:230px;overflow-y:auto;margin-top:12px}.wfh-approver-options label{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #e9e2f4}.wfh-approver-options input{width:18px;height:18px;flex:0 0 18px}.wfh-approver-options span{min-width:0}.wfh-approver-options small{display:block;overflow-wrap:anywhere;color:#746885;margin-top:4px}.wfh-approver-options label:has(input:checked){background:#eee5ff;border-radius:8px}.wfh-approver-options label:has(input:disabled){opacity:.6}@media(max-width:750px){.wfh-stats{grid-template-columns:1fr}.wfh-details{grid-template-columns:1fr}.wfh-details dd{margin-bottom:10px}.wfh-pagination{justify-content:center;gap:8px}.wfh-table-wrap table{min-width:680px}}
+
+.wfh-page > .panel{padding:22px}.wfh-page .panel h2{margin-top:0}.wfh-approver-picker > input[type="search"]{width:100%}
+
+@media (min-width: 751px) {
+ .wfh-personal-stats {grid-template-columns: repeat(2, minmax(0, 1fr))}
+}
+
+.wfh-my-requests {
+ max-height: clamp(15rem, 55vh, 30rem);
+ overflow: auto;
+}
+.wfh-my-requests:focus-visible {
+ outline: 2px solid #8b58e5;
+ outline-offset: 2px;
+}
+.wfh-my-requests table {
+ border-collapse: separate;
+ border-spacing: 0;
+}
+.wfh-my-requests thead th {
+ position: sticky;
+ top: 0;
+ z-index: 1;
+}

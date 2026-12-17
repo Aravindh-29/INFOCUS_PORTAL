@@ -1,0 +1,193 @@
+:root.workspace {
+  --ink: #182137;
+  --muted: #58667b;
+  --accent: #5b5fc7;
+  --accent-deep: #444791;
+  --line: #dce4e9;
+  --glass: #fff;
+  --radius: 12px;
+  --shadow: 0 2px 7px #0d1b2a0b;
+  --canvas: #f2f4f9;
+  --accent-tint: #ededfa;
+  --hover-surface: #f5f5fc;
+  --table-header: #dbe3f0;
+  --table-rule: #cad4e2;
+}
+.workspace body, .workspace .app-shell.shell-preview {background: var(--canvas); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif}
+.workspace .shell-preview.portal-navigation .topbar {background: white; border-bottom: 1px solid var(--line)}
+.workspace .portal-header-brand > span, .workspace .portal-header-greeting strong {color: var(--ink)}
+.workspace .portal-header-greeting span, .workspace .portal-header-date {color: var(--muted)}
+.workspace .shell-preview .portal-profile-menu .avatar {background: var(--accent); border-color: transparent; color: white}
+.workspace .shell-preview .portal-profile-menu .identity > span {background: transparent; padding: 0; color: var(--muted); font-size: 12px; line-height: 1.3}
+.workspace .shell-preview .portal-sidebar {background: white; color: var(--ink); border-right: 1px solid var(--line)}
+.workspace .portal-sidebar .portal-nav-heading {color: #64748b; text-transform: uppercase; font-size: 10px; letter-spacing: .1em}
+.workspace .portal-sidebar :is(.portal-nav-group-button,.portal-nav-item,.portal-sidebar-collapse,.portal-mobile-close) {color: var(--muted); border-radius: 6px}
+.workspace .portal-sidebar :is(.portal-nav-group-label,.portal-nav-item-label,.portal-sidebar-collapse > span) {color: #111}
+.workspace .portal-sidebar .portal-nav-group-label > small {color: #111; opacity: 1}
+.workspace .portal-sidebar :is(.portal-nav-item svg,.portal-nav-chevron) {color: var(--muted)}
+.workspace .portal-sidebar :is(.portal-nav-group-button,.portal-nav-item,.portal-sidebar-collapse):hover {background: var(--hover-surface); color: var(--ink)}
+.workspace .portal-sidebar :is(.portal-nav-group-button.current:not(.expanded),.portal-nav-item.active) {background: color-mix(in srgb,var(--accent) 28%,white); color: var(--ink); font-weight:650; border-left-color: var(--accent); box-shadow: none}
+.workspace .portal-sidebar .portal-sidebar-footer {background: white; border-top: 1px solid var(--line)}
+.workspace .portal-sidebar :is(.portal-nav-item.active,.portal-nav-group-button.current:not(.expanded)) > svg {color:var(--accent-deep)}
+.workspace .portal-sidebar .portal-nav-item.active .portal-nav-item-label {font-weight:650}
+.workspace :is(button,a,select,summary):focus-visible,
+:where(.workspace) input:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.workspace :is(input[type=checkbox],input[type=radio]) {accent-color:var(--accent)}
+.workspace .portal-sidebar .portal-nav-count {background: var(--canvas); color: var(--accent-deep)}
+.workspace .portal-sidebar .portal-sidebar-user {display:flex; background:var(--canvas)}
+.workspace .portal-sidebar .portal-sidebar-avatar {background:var(--accent)}
+@media (min-width:701px) {
+  .workspace .shell-preview.portal-navigation {--portal-header-height:72px}
+  .workspace .shell-preview.portal-navigation .topbar {
+    height:var(--portal-header-height);
+    padding-block:4px;
+  }
+  .workspace .shell-preview .portal-sidebar,
+  .workspace .shell-preview.portal-navigation .main {top:var(--portal-header-height)}
+  .workspace .shell-preview.portal-navigation.sidebar-collapsed {--portal-sidebar-width:64px}
+  .workspace .shell-preview .portal-header-brand > span {color:var(--accent-deep)}
+  .workspace .shell-preview .portal-header-greeting strong {color:var(--ink)}
+  .workspace .shell-preview .portal-header-greeting span {color:var(--muted)}
+  .workspace .portal-sidebar .portal-nav-heading {text-transform:none; font-size:12px; letter-spacing:.045em}
+  .workspace .portal-sidebar :is(.portal-nav-group-button,.portal-nav-item) {border-radius:8px}
+  .workspace .shell-preview .portal-profile-menu summary {gap: 9px}
+  .workspace .shell-preview .portal-profile-menu .avatar {width: 38px; height: 38px; font-size: 14px}
+  .workspace .shell-preview .portal-profile-menu .identity {display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; max-width: clamp(6rem, 12vw, 14rem)}
+  .workspace .shell-preview .portal-profile-menu .identity strong {max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: 14px; line-height: 1.35}
+}
+.workspace .shell-preview .main {background: var(--canvas)}
+.workspace .shell-preview.portal-navigation .main:has(> [data-directory-layout]) {
+ overflow-y: auto;
+ padding-block: 0 8px;
+}
+.workspace .main:has(> [data-directory-layout]) > .page-footer {
+ margin-top: 0;
+ padding: 5px 0 6px;
+}
+.workspace .main:has(> [data-directory-layout] [data-expanded="true"]) > .page-footer {display:none}
+.workspace .shell-preview .main h1 {
+ font-size: clamp(1.375rem, 2vw, 1.5rem);
+ line-height: 1.25;
+ font-weight: 650;
+ letter-spacing: -.025em;
+ margin-top: 0;
+}
+.workspace .main :is(.feature-panel,.week-illustration,.wfh-confirm,.td-project-table tfoot,.psp-sample-label),
+.workspace :is(.portal-list-search,.management-password,.azure-guide-value,.request-summary,.company-card) {background:var(--canvas); color:var(--ink)}
+.workspace .main .feature-panel :is(h2,p,small) {color:var(--ink)}
+.workspace .main table {
+ background: white;
+ border: 1px solid var(--table-rule);
+ border-spacing: 0;
+}
+.workspace .main table > thead > tr > :is(th,td) {
+ background: var(--table-header);
+ color: #293d54;
+ border-bottom: 1px solid var(--table-rule);
+ font-size: .8125rem;
+ font-weight: 700;
+ text-transform: none;
+ letter-spacing: normal;
+}
+.workspace .main table > tbody > tr > :is(th,td) {
+ background-color: white;
+ border-color: var(--table-rule);
+}
+.workspace .main table > tbody > tr:is(:hover,:focus-within) > :is(th,td) {background-color: var(--hover-surface)}
+.workspace .main table tfoot td {background-color:var(--canvas); border-top:1px solid var(--table-rule)}
+.workspace :is(.main,.modal) table > :is(thead,tbody,tfoot) > tr > :is(th,td) {
+ text-align: center;
+ vertical-align: middle;
+}
+.workspace [role=group][aria-label="Report type"] {background:white; border:1px solid var(--line)}
+.workspace .main .eyebrow, .workspace .login-card .eyebrow {color: var(--accent-deep); font-size: 11px; text-transform: uppercase; letter-spacing: .1em}
+.workspace :is(.panel,.modal,.psp-detail-card) {background: white; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); backdrop-filter: none}
+.workspace .page-heading h1, .workspace .main h2, .workspace .main h3 {color: var(--ink)}
+.workspace .page-heading p, .workspace .hint, .workspace .panel-header p, .workspace .modal label {color: var(--muted)}
+.workspace button.primary, .workspace a.primary {background: var(--accent); color: white; box-shadow: none; border: 1px solid var(--accent-deep); border-radius: 8px}
+.workspace button.primary:hover {background: var(--accent-deep)}
+.workspace button.secondary, .workspace a.secondary {color: #284251; border: 1px solid #cbd7dd; border-radius: 8px; background: white; box-shadow: none}
+.workspace button.secondary:hover {background: var(--hover-surface)}
+.workspace button.request-action {
+ --request-color: rgb(13, 110, 253);
+ --request-hover: rgb(11, 94, 215);
+ --request-ink: #fff;
+ display:inline-flex; align-items:center; justify-content:center; gap:7px;
+ min-height:36px; padding:7px 12px; border:1px solid var(--request-color);
+ border-radius:6px; background:var(--request-color); color:var(--request-ink);
+ font-weight:600; white-space:nowrap; transition:background-color .15s,border-color .15s;
+}
+.workspace button.request-action[data-tone="approve"] {--request-color:rgb(25,135,84);--request-hover:rgb(20,108,67)}
+.workspace button.request-action[data-tone="reject"] {--request-color:rgb(220,53,69);--request-hover:rgb(187,45,59)}
+.workspace button.request-action[data-tone="cancel"] {--request-color:rgb(255,193,7);--request-hover:rgb(255,205,57);--request-ink:#212529}
+.workspace button.request-action:not(:disabled):hover {background:var(--request-hover);border-color:var(--request-hover)}
+.workspace button.request-action:disabled {opacity:.55;cursor:default}
+.workspace .modal button.request-action {min-height:43px;padding:10px 16px}
+.workspace :is(input:not([type=checkbox],[type=radio]),select,textarea) {border-color: #cbd7dd}
+.workspace :focus-visible {outline-color: var(--accent)}
+.workspace .stat-icon, .workspace .profile-avatar {color: var(--accent-deep); background: var(--accent-tint)}
+.workspace .manager-card, .workspace .form-highlight {background: var(--canvas); border-color: var(--line)}
+.workspace .login-shell {max-width: none; position: relative; isolation: isolate; background:var(--canvas)}
+.workspace .login-story {max-width: 580px; justify-self: center}
+.workspace .login-story .brand {filter: none}
+.workspace .login-story h1 {color: var(--ink); letter-spacing: -.045em}
+.workspace .login-story :is(p,small), .workspace .login-features span {color: var(--muted)}
+.workspace .login-story .eyebrow, .workspace .login-features svg {color: var(--accent-deep)}
+.workspace .login-card {width: min(100%,480px); justify-self: center; border-radius: 16px; box-shadow: 0 16px 50px #10263816}
+.workspace .login-note {color: var(--muted)}
+.workspace .td-heading, .workspace .wfh-heading {
+  padding: clamp(18px,2vw,28px);
+  background: white;
+  border: 1px solid var(--line);
+  border-inline-start: 5px solid var(--accent);
+  border-radius: 10px;
+}
+.workspace .td-card, .workspace .timesheet-panel {border-color: var(--line); border-radius: 12px; box-shadow: var(--shadow)}
+.workspace .td-month-summary {background: var(--canvas)}
+.workspace .td-progress > span {background: var(--accent)}
+.workspace .td-text-button, .workspace .td-jump summary, .workspace .td-report > summary {color: var(--accent-deep)}
+.workspace .timesheet-selected-date, .workspace .td-year {background: var(--canvas); color: var(--accent-deep)}
+.workspace .management-view-tabs button[aria-selected=true],
+.workspace .main [role=tab][aria-selected=true] {background: var(--accent-tint); color: var(--accent-deep); border-color: var(--accent)}
+.workspace .main .panel-header {border-color: var(--line)}
+.workspace .main .manager-card {border-inline-start: 3px solid var(--accent)}
+.workspace .main .manager-card strong {color: var(--ink)}
+.workspace [data-report] > .page-heading {display:flex; flex-flow:row wrap; justify-content:space-between; align-items:center; gap:12px; padding:0}
+.workspace [data-report] > .page-heading h1 {color:var(--ink); margin:0 0 4px}
+.workspace [data-report] > .page-heading p {color:var(--muted); font-size:13px}
+.workspace [data-report] > .page-heading button {min-height:34px; padding:7px 12px; font-size:13px}
+@media (min-width:701px) {
+  .workspace main.login-shell:has(.login-story) {grid-template-columns:minmax(0,3fr) minmax(320px,2fr); gap:clamp(28px,5vw,70px); padding:clamp(24px,4vw,64px); background:var(--canvas)}
+  .workspace .login-shell .login-card {grid-area:1/2; background:white; box-shadow:var(--shadow); border:1px solid var(--line)}
+  .workspace .login-shell .login-story {grid-area:1/1; padding:30px clamp(26px,4vw,70px)}
+}
+.report-controls {background: white; border: 1px solid var(--line); border-radius: 10px; min-width: 0}
+.report-controls > summary {display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 15px 18px; font-weight: 650}
+.report-controls > summary span {margin-left: auto; color: var(--muted); font-weight: 450; font-size: 13px}
+.report-controls > summary::after {content: '+'; color: var(--accent); font-size: 18px}
+.report-controls[open] > summary::after {content: '−'}
+.report-controls > form {border: 0; box-shadow: none; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px}
+.leave-ranking {display: grid; align-content: start; list-style: none; margin: 18px 0 0; padding: 0; gap: 16px; max-height: 360px; overflow: auto}
+.leave-ranking li > div:first-child {display: flex; justify-content: space-between; gap: 12px; color: var(--ink); font-size: 14px}
+.rank-track {height: 8px; background: #edf2f5; border-radius: 5px; margin-top: 6px; overflow: hidden}
+.rank-track i {display: block; height: 100%; border-radius: inherit; transform-origin: left}
+@media (min-width:701px) and (max-width:950px) {
+  .workspace .shell-preview .portal-header-date {display:none}
+  .workspace .shell-preview .portal-header-greeting strong {font-size:20px}
+}
+@media (min-width:701px) and (max-width:1250px) {
+  .workspace [data-report] > .page-heading {align-items:flex-start}
+}
+@media (min-width:950px) {
+  .leave-ranking {grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:32px}
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rank-track i {animation: grow-rank .48s ease-out both}
+  @keyframes grow-rank {from {transform: scaleX(0)} to {transform: scaleX(1)}}
+}
+@media (max-width:700px) {
+  .workspace .login-shell {background:var(--canvas)}
+  .workspace .login-story {padding-inline: 5px}
+  .workspace [data-report] > .page-heading {align-items: flex-start}
+  .report-controls > summary {flex-wrap: wrap}
+}

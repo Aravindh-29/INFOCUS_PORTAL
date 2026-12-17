@@ -54,6 +54,15 @@ Replace both placeholders with the actual filename and a unique deployment ID su
 
 ## 3. Update, migrate, and build
 
+**For the V2 new view release**, replace the `git pull --ff-only` line below with these two commands in the same application checkout. They select the tested release by tag.
+
+```bash
+git fetch origin tag v2-new-view
+git switch --detach v2-new-view
+```
+
+V2 adds migrations through 024. Audit cleanup defaults to off for a new policy. An existing retention period carries forward. Keep the deployment backup from step 2 so you can recover data if needed.
+
 ```bash
 sudo -u infocus -H /bin/bash
 cd /opt/infocus/portal

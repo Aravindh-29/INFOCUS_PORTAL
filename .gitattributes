@@ -2,3 +2,4 @@
 *.service text eol=lf
 *.timer text eol=lf
 *.mjs text eol=lf
+database/migrations/*.sql text eol=lf

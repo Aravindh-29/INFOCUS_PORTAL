@@ -5,6 +5,9 @@ export function localLoginAllowed(mode:string|undefined,url:URL,ssoEnabled:boole
  const loopback=['localhost','127.0.0.1','[::1]'].includes(url.hostname);
  return (mode==='local'&&loopback)||(mode==='bootstrap'&&(loopback||url.protocol==='https:'||(allowHttp&&url.protocol==='http:')));
 }
+export function localIdentifierAllowed(mode:string|undefined,email:string){
+ return mode!=='bootstrap'||email.toLowerCase()===setupAdminEmail;
+}
 export function localAccountAllowed(mode:string|undefined,email:string,roles:string[]){
- return mode!=='bootstrap'||(email.toLowerCase()===setupAdminEmail&&roles.includes('Admin'));
+ return localIdentifierAllowed(mode,email)&&(mode!=='bootstrap'||roles.includes('Admin'));
 }
