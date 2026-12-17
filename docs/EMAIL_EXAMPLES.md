@@ -1393,9 +1393,9 @@ A mailbox connection test is an explicit administrator action. It can be request
 
 ## Client information copies
 
-An Admin adds `client.manager@example.com` and any other client email contacts to Sai’s hierarchy. Each address receives a separate copy. No account, approval permission, portal button or sign-in instruction is added. The greeting is “Hello Client” because the hierarchy stores an email address, not a contact name.
+An Admin adds the additional managers’ email addresses to Sai’s hierarchy. Each address receives a separate information copy with the greeting “Hello,”. The hierarchy stores only the email address for each additional manager.
 
-These examples use the same editable client template for all four lifecycle events. The dates, duration and status stay in the mandatory `{{details}}` block. The information-only footer remains present even when an administrator customizes the message.
+These examples use the same editable client template for all four lifecycle events. The dates, duration and status stay in the mandatory `{{details}}` block. The footer identifies the INFOCUS employee portal as the sender, including on customized messages.
 
 ### 47. Work from home — client submission copy
 
@@ -1406,9 +1406,9 @@ These examples use the same editable client template for all four lifecycle even
 
 **Subject:** Work from home request Pending - Sai - 21 Dec 2026 to 22 Dec 2026
 
-> Hello Client,  
+> Hello,
 >
-> Sai has submitted a work from home request. It is waiting for approval from the assigned Manager or HR Manager.  
+> We wanted to let you know that Sai has requested to work from home. The request is currently under review.
 >
 > Employee: Sai  
 > Start date: 21 Dec 2026  
@@ -1416,12 +1416,12 @@ These examples use the same editable client template for all four lifecycle even
 > Duration: 2 days  
 > Status: Pending  
 >
-> We will send you an update when a decision is recorded. No action is required from you.  
+> We’ll share an update with you once the review is complete.
 >
 > Thank you,  
 > INFOCUS Consulting Services  
 >
-> This email is for information only. No approval or reply is required.  
+> Sent by the INFOCUS employee portal.
 
 ### 48. Work from home — client approved copy
 
@@ -1432,9 +1432,9 @@ These examples use the same editable client template for all four lifecycle even
 
 **Subject:** Work from home request Approved - Sai - 21 Dec 2026 to 22 Dec 2026
 
-> Hello Client,  
+> Hello,
 >
-> Sai's work from home request has been approved.  
+> We’re writing to confirm that Sai’s request to work from home has been approved for the dates below.
 >
 > Employee: Sai  
 > Start date: 21 Dec 2026  
@@ -1442,12 +1442,12 @@ These examples use the same editable client template for all four lifecycle even
 > Duration: 2 days  
 > Status: Approved  
 >
-> This update is for your information. No action is required from you.  
+> We hope this update helps with your planning.
 >
 > Thank you,  
 > INFOCUS Consulting Services  
 >
-> This email is for information only. No approval or reply is required.  
+> Sent by the INFOCUS employee portal.
 
 ### 49. Work from home — client rejected copy
 
@@ -1458,9 +1458,9 @@ These examples use the same editable client template for all four lifecycle even
 
 **Subject:** Work from home request Rejected - Sai - 21 Dec 2026 to 22 Dec 2026
 
-> Hello Client,  
+> Hello,
 >
-> Sai's work from home request has been rejected.  
+> We wanted to let you know that Sai’s request to work from home was not approved for the dates below.
 >
 > Employee: Sai  
 > Start date: 21 Dec 2026  
@@ -1468,12 +1468,12 @@ These examples use the same editable client template for all four lifecycle even
 > Duration: 2 days  
 > Status: Rejected  
 >
-> This update is for your information. No action is required from you.  
+> We hope this update helps with your planning.
 >
 > Thank you,  
 > INFOCUS Consulting Services  
 >
-> This email is for information only. No approval or reply is required.  
+> Sent by the INFOCUS employee portal.
 
 ### 50. Work from home — client cancelled copy
 
@@ -1484,9 +1484,9 @@ These examples use the same editable client template for all four lifecycle even
 
 **Subject:** Work from home request Cancelled - Sai - 21 Dec 2026 to 22 Dec 2026
 
-> Hello Client,  
+> Hello,
 >
-> Sai's work from home request has been cancelled.  
+> We’re writing to let you know that Sai’s request to work from home for the dates below has been cancelled.
 >
 > Employee: Sai  
 > Start date: 21 Dec 2026  
@@ -1494,9 +1494,9 @@ These examples use the same editable client template for all four lifecycle even
 > Duration: 2 days  
 > Status: Cancelled  
 >
-> This update is for your information. No action is required from you.  
+> We hope this update helps with your planning.
 >
 > Thank you,  
 > INFOCUS Consulting Services  
 >
-> This email is for information only. No approval or reply is required.  
+> Sent by the INFOCUS employee portal.

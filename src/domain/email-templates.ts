@@ -4,9 +4,16 @@ export type EmailTemplate = {subject:string;body:string};
 const commonTokens=['recipient_name','employee_name','subject','message','action_text','action_url'] as const;
 const requestTokens=[...commonTokens,'request_id','leave_type','start_date','end_date','days','duration','status','decision_by','decision_at','details'] as const;
 const clientTokens=['recipient_name','employee_name','message','action_text','start_date','end_date','days','duration','status','details'] as const;
-const clientNotice='This email is for information only. No approval or reply is required.';
+const clientNotice='Sent by the INFOCUS employee portal.';
 const isClientTemplate=(key:string)=>key==='wfh_client_update';
 const requestBody='Hello {{recipient_name}},\n\n{{message}}\n\n{{details}}\n\n{{action_text}}\n\nThank you,\nINFOCUS Consulting Services';
+// Keep older saved client templates readable when they contain the former greeting or boilerplate.
+function additionalManagerBody(body:string){
+ return body
+  .replace(/^Hello[ \t]+(?:Client|\{\{[ \t]*recipient_name[ \t]*\}\}),/i,'Hello,')
+  .replace(/(?:^|(?<=[.!?]))[ \t]*(?:No action (?:is )?required from you|No approval or reply is required)(?:[.!](?=\s|$)|(?=[ \t]*$))/gim,'')
+  .trim();
+}
 const updateBody='Hello {{recipient_name}},\n\n{{message}}\n\n{{action_text}}\n\nThank you,\nINFOCUS Consulting Services';
 export const emailTemplateDefinitions=[
  {key:'leave_received',name:'Leave request received',description:'Confirmation sent to the employee after submitting a pending leave request.',subject:'Leave request {{start_date}} to {{end_date}}',body:requestBody.replace('{{message}}','Your leave request has been submitted and is waiting for approval.'),tokens:requestTokens},
@@ -15,7 +22,7 @@ export const emailTemplateDefinitions=[
  {key:'wfh_received',name:'Work from home request received',description:'Confirmation sent to the employee after submitting a pending work from home request.',subject:'Work from home request {{start_date}} to {{end_date}}',body:requestBody.replace('{{message}}','Your work from home request has been created and is waiting for approval.'),tokens:requestTokens},
  {key:'wfh_action',name:'Work from home approval requested',description:'Sent to the assigned Manager and HR Manager. The first decision is final.',subject:'Work from home request {{status}} - {{employee_name}} - {{start_date}} to {{end_date}}',body:requestBody,tokens:requestTokens},
  {key:'wfh_update',name:'Work from home decision',description:'Decision, cancellation or reviewer changes sent to the employee and assigned reviewers.',subject:'Work from home request {{status}} - {{employee_name}} - {{start_date}} to {{end_date}}',body:requestBody,tokens:requestTokens},
- {key:'wfh_client_update',name:'Additional manager — work from home update',description:'Information only. Sent to the additional managers when a work from home request is submitted, decided or cancelled.',subject:'Work from home request {{status}} - {{employee_name}} - {{start_date}} to {{end_date}}',body:requestBody,tokens:clientTokens},
+ {key:'wfh_client_update',name:'Additional manager — work from home update',description:'Information only. Sent to the additional managers when a work from home request is submitted, decided or cancelled.',subject:'Work from home request {{status}} - {{employee_name}} - {{start_date}} to {{end_date}}',body:additionalManagerBody(requestBody),tokens:clientTokens},
  {key:'project_assignment',name:'Project assignment',description:'Project assignment added or dates changed.',subject:'{{subject}}',body:updateBody,tokens:commonTokens},
  {key:'project_removed',name:'Project assignment removed',description:'An employee is removed from a project.',subject:'{{subject}}',body:updateBody,tokens:commonTokens},
  {key:'project_updated',name:'Project details changed',description:'An assigned project is renamed, activated, deactivated or deleted.',subject:'{{subject}}',body:updateBody,tokens:commonTokens},
@@ -59,7 +66,14 @@ function displayDecisionTime(value:unknown){
 }
 function defaultMessage(key:string,values:Record<string,string>){
  const request=key.startsWith('leave_')?'leave':'work from home';
- if(isClientTemplate(key))return values.status==='Pending'?values.employee_name+' has submitted a '+request+' request. It is waiting for approval from the assigned Manager or HR Manager.':values.employee_name+"'s "+request+' request has been '+values.status.toLowerCase()+'.';
+ if(isClientTemplate(key)){
+  const requestForEmployee=values.employee_name+'’s request to work from home';
+  if(values.status==='Pending')return 'We wanted to let you know that '+values.employee_name+' has requested to work from home. The request is currently under review.';
+  if(values.status==='Approved')return 'We’re writing to confirm that '+requestForEmployee+' has been approved for the dates below.';
+  if(values.status==='Rejected')return 'We wanted to let you know that '+requestForEmployee+' was not approved for the dates below.';
+  if(values.status==='Cancelled')return 'We’re writing to let you know that '+requestForEmployee+' for the dates below has been cancelled.';
+  return 'We’re sharing an update about '+requestForEmployee+' for the dates below.';
+ }
  if(key.endsWith('_received'))return 'Your '+request+' request has been '+(key==='leave_received'?'submitted':'created')+' and is waiting for approval.';
  if(key.endsWith('_action'))return values.employee_name+' has submitted a '+request+' request for your review.';
  if(key==='leave_update'||key==='wfh_update')return values.employee_name+"'s "+request+' request '+(values.status==='Pending'?'is waiting for approval.':'has been '+values.status.toLowerCase()+'.');
@@ -67,7 +81,7 @@ function defaultMessage(key:string,values:Record<string,string>){
  return ({project_assignment:'Your project assignment has been added or updated. Please review the assignment details in your Personal Staffing Page.',project_removed:'Your project assignment has been removed. Please review your current assignments in your Personal Staffing Page.',project_updated:'The details of a project assigned to you have changed. Please review the current project details in your Personal Staffing Page.',hierarchy_updated:'Your reporting hierarchy has been updated. Please review your assigned Manager and HR contacts in your Personal Staffing Page.',leave_allowance:'Your leave allowance or the company leave policy has been updated. Please review the current details in Leave management.',account_updated:'Your INFOCUS account or access permissions have been updated. Please sign in to review your current access.',timesheet_reminder:'Your timesheet has incomplete working days. Please review and complete the outstanding entries.',notification:'A new notification is available for you in INFOCUS. Please sign in to view the details.',mailbox_test:'This test email was requested from the INFOCUS administration page. Receiving this message confirms that the test email reached your mailbox.'} as Record<string,string>)[key]??'A new notification is available for you in INFOCUS.';
 }
 function defaultAction(key:string,status:string){
- if(isClientTemplate(key))return status==='Pending'?'We will send you an update when a decision is recorded. No action is required from you.':'This update is for your information. No action is required from you.';
+ if(isClientTemplate(key))return status==='Pending'?'We’ll share an update with you once the review is complete.':'We hope this update helps with your planning.';
  if(key.endsWith('_received'))return 'You will receive an email when a decision is recorded. You can view the current status in INFOCUS.';
  if(key==='leave_action')return 'Please sign in to review this request. Either the Manager or HR Manager can approve, reject or cancel it while it is pending. The first decision is final.';
  if(key==='wfh_action')return 'Please sign in to approve or reject this request. The first approval or rejection from an assigned reviewer is final. A cancelled request no longer requires review.';
@@ -85,7 +99,7 @@ export function renderEmail(key:string,context:EmailContext,baseUrl:string,overr
  if(destination.origin!==link.origin)throw new Error('Email links must stay on the portal.');
  const values:Record<string,string>={};
  for(const [name,value] of Object.entries(context))if(typeof value==='string'||typeof value==='number')values[name]=String(value);
- values.recipient_name=external?'Client':values.recipient_name||'colleague';
+ values.recipient_name=external?'colleague':values.recipient_name||'colleague';
  values.employee_name=values.employee_name||values.recipient_name;
  values.subject=values.subject||({project_assignment:'Project assignment updated',project_removed:'Project assignment removed',project_updated:'Project details updated',hierarchy_updated:'Reporting hierarchy updated',leave_allowance:'Leave allowance or policy updated',account_updated:'INFOCUS account updated',notification:'New INFOCUS notification'} as Record<string,string>)[key]||definition.name;
  values.action_url=destination.href;
@@ -104,7 +118,7 @@ export function renderEmail(key:string,context:EmailContext,baseUrl:string,overr
  values.details=[['Employee',values.employee_name],...(!external&&key.startsWith('leave_')?[['Leave type',values.leave_type||'Leave']]:[]),['Start date',values.start_date],['End date',values.end_date],['Duration',values.duration],['Status',values.status],...(!external&&context.decision_by?[['Decision by',values.decision_by]]:[]),...(!external&&context.decision_at?[['Decision time',values.decision_at]]:[])].map(([label,value])=>label+': '+value).join('\n');
  const fill=(text:string)=>text.replace(/\{\{\s*([a-z_]+)\s*\}\}/g,(_,name:string)=>values[name]??'—');
  const subject=fill(template.subject).replace(/[\r\n]+/g,' ').slice(0,250);
- const body=fill(template.body);
+ const body=fill(external && override ? additionalManagerBody(template.body) : template.body);
  const content=body.split(/\n\s*\n/).map(paragraph=>'<p style="margin:0 0 18px;line-height:1.65">'+escape(paragraph).replace(/\n/g,'<br>')+'</p>').join('');
  const footer=external?clientNotice:'This is an automated portal notification. Sign in to view the latest status. Do not reply to this email.';
  const button=external?'':'<a href="'+escape(destination.href)+'" style="display:inline-block;padding:13px 20px;background:#6231bd;color:white;text-decoration:none;border-radius:6px">Open in INFOCUS</a>';

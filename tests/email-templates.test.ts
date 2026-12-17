@@ -10,7 +10,7 @@ test('every notification template renders a complete meaningful preview',()=>{
    assert.match(rendered.html,/INFOCUS/);
    if(definition.key.includes('_client_'))assert.doesNotMatch(rendered.html,/Open in INFOCUS|href=/);
    else assert.match(rendered.html,/Open in INFOCUS/);
-   assert.match(rendered.text,/^Hello (Sai|Priya Menon|Client),\n\n/);
+   assert.match(rendered.text,definition.key==='wfh_client_update'?/^Hello,\n\n/:/^Hello (Sai|Priya Menon),\n\n/);
    assert.doesNotMatch(rendered.text,/\{\{|undefined|NaN|Sample recipient|Sample employee|The portal has recorded this update|—/);
    assert.doesNotMatch(rendered.subject,/\{\{|Other portal notifications/);
   }
@@ -110,16 +110,24 @@ test('request details do not include private reason or decision comments',()=>{
 
 test('client lifecycle emails are informative, concise and never expose internal request details',()=>{
  const key='wfh_client_update';
- for(const scenario of ['submitted','approved','rejected','cancelled']){
+ for(const scenario of ['submitted','approved','rejected','cancelled'] as const){
   const context={...sampleEmailContext(key,scenario),leave_type:'Confidential medical leave',reason:'Private medical reason',decision_comment:'Private review note',decision_by:'Private reviewer',decision_at:'2026-12-15T09:30:00Z',message:'Private internal event text',action_text:'Please sign in and approve this request.',action_path:'/?section=Approvals',days:'2.000000000000'};
   const result=renderEmail(key,context,'https://portal.example.com');
-  assert.match(result.text,/^Hello Client,/);
+  assert.match(result.text,/^Hello,\n\n/);
+  assert.match(result.html,/>Hello,<\/p>/);
   assert.match(result.text,/Employee: Sai\nStart date: 16 Dec 2026\nEnd date: 17 Dec 2026\nDuration: 2 days/);
-  assert.match(result.text,/No approval or reply is required/);
+  assert.match(result.text,/Sent by the INFOCUS employee portal\./);
+  for(const format of [result.text,result.html])assert.doesNotMatch(format,/no action is required|no approval or reply/i);
   assert.doesNotMatch(result.text,/Private|Confidential|Leave type|Decision by|Decision time|sign in|Open in INFOCUS|https:\/\/portal|\.000/);
   assert.doesNotMatch(result.html,/href=|Approve<|Reject</);
-  if(scenario==='submitted')assert.match(result.text,/waiting for approval from the assigned Manager or HR Manager/);
-  else assert.match(result.text,new RegExp('has been '+scenario+'\\.'));
+  if(scenario==='submitted'){
+   assert.match(result.text,/Sai has requested to work from home\. The request is currently under review\./);
+   assert.match(result.text,/We’ll share an update with you once the review is complete\./);
+  }else{
+   const outcome={approved:'has been approved for the dates below',rejected:'was not approved for the dates below',cancelled:'for the dates below has been cancelled'}[scenario];
+   assert.ok(outcome && result.text.includes(outcome));
+   assert.doesNotMatch(result.text,/under review|once the review is complete/);
+  }
  }
 });
 
@@ -130,9 +138,19 @@ test('client template overrides keep mandatory information and cannot use intern
   assert.throws(()=>validateEmailTemplate(key,{subject:'Client update',body:body+' {{'+token+'}}'}),/Unsupported placeholder/);
  }
  assert.throws(()=>validateEmailTemplate(key,{subject:'Client update',body:'This message hides the request details.'}),/Keep/);
- const result=renderEmail(key,sampleEmailContext(key),'https://portal.example.com',{subject:'Update for {{employee_name}}',body});
+ const result=renderEmail(key,{...sampleEmailContext(key),recipient_name:'Client'},'https://portal.example.com',{subject:'Update for {{employee_name}}',body});
  assert.equal(result.subject,'Update for Sai');
- assert.match(result.text,/Custom notice\./);
- assert.match(result.text,/No approval or reply is required/);
+ assert.match(result.text,/^Hello,\n\nCustom notice\./);
+ assert.match(result.text,/Sent by the INFOCUS employee portal\./);
  assert.doesNotMatch(result.html,/href=/);
+});
+
+test('saved client email wording drops the old instructions and retains custom content',()=>{
+ const body='Hello Client,\n\nScheduling update. No action is required from you. We appreciate your time.\n\n{{details}}\n\nNo approval or reply is required.\n\nKind regards,\nStaffing team';
+ const result=renderEmail('wfh_client_update',{employee_name:'Sai',status:'Approved'},'https://portal.example.com',{subject:'Scheduling update',body});
+ for(const format of [result.text,result.html]){
+  assert.match(format,/Scheduling update\. We appreciate your time\./);
+  assert.match(format,/Kind regards,/);
+  assert.doesNotMatch(format,/Hello Client|No action is required|No approval or reply/i);
+ }
 });
